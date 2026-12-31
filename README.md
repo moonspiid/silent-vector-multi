@@ -28,13 +28,22 @@ evolves on its own. The solo game is untouched.
 
 ## Play together
 
-1. **On one computer** (the host), in a terminal:
+1. **On one computer** (the host), start the server:
 
-   ```bash
-   python3 tools/net-server.py 12000
-   ```
+   - **Windows**: double-click `start-server.bat` in the game folder.
+   - **macOS / Linux**: double-click `start-server.sh`, or in a terminal:
 
-   It prints an address such as `http://192.168.1.20:12000/`.
+     ```bash
+     python3 tools/net-server.py 12000
+     ```
+
+   A black window opens and prints an address such as
+   `http://192.168.1.20:12000/`. Keep that window open while you play;
+   closing it stops the session.
+
+   If Windows says Python is missing: install it from
+   <https://www.python.org/downloads/> and tick **Add python.exe to PATH** in
+   the installer, then run `start-server.bat` again.
 
 2. **On that same computer**, open the address in a browser and click
    **HOST CO-OP** (it is on the title button row, next to SOUND and MUSIC). A
@@ -50,6 +59,15 @@ evolves on its own. The solo game is untouched.
 
 Every device must be on the same Wi-Fi. No router setup, no account, no data
 leaving your network.
+
+### If the server does not start
+
+| Symptom | Fix |
+| --- | --- |
+| `'python' is not recognized` (Windows) | Python is not installed, or it was installed without **Add python.exe to PATH**. Reinstall with that box ticked. |
+| `Address already in use` | Another program uses port 12000. Run `python3 tools/net-server.py 12001` (and open `http://…:12001/`), or close the other program. |
+| Window opens then closes at once | Run `start-server.bat` from the folder that contains it; it must stay next to `index.html`. |
+| Page does not open on a phone | The phone must be on the same Wi-Fi. Allow Python through the Windows firewall on **private** networks. |
 
 > **Why the game has to be opened from the host address.** A page served over
 > `https` (a public link, for example) is not allowed to open a connection to a

@@ -246,9 +246,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 def main():
     os.chdir(ROOT)
     ip = lan_ip()
-    print('SILENT VECTOR — LAN co-op server')
-    print('  host : http://%s:%d/' % (ip, PORT))
-    print('  stop : Ctrl+C')
+    print('SILENT VECTOR - LAN co-op server', flush=True)
+    print('  open on this computer : http://%s:%d/' % (ip, PORT), flush=True)
+    print('  open on the phones    : http://%s:%d/' % (ip, PORT), flush=True)
+    print('  keep this window open, Ctrl+C to stop', flush=True)
     srv = http.server.ThreadingHTTPServer(('0.0.0.0', PORT), Handler)
     srv.daemon_threads = True
     try:

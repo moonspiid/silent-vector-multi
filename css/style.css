@@ -206,8 +206,18 @@ canvas#game,#touchUI{touch-action:none;}
   .titleRight{width:330px;align-items:stretch;}
   .titleRight .missions{flex-direction:column;margin-top:0;gap:8px;}
   .titleRight .missionCard{min-width:0;}
-  .titleRight .btnrow{flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:14px;}
-  .titleRight .btn{width:auto;flex:1 1 46%;min-width:0;padding:8px 6px;font-size:9.5px;letter-spacing:.1em;}
+  .titleRight .missions{margin-top:0;}
+}
+
+/* title actions: one full-width row under the title block */
+.titleActions{
+  width:100%;max-width:100%;justify-content:center;flex-wrap:nowrap;gap:8px;margin-top:18px;
+}
+.titleActions .btn{flex:0 1 auto;min-width:0;white-space:nowrap;padding:9px 14px;font-size:10.5px;}
+@media (max-width:760px){
+  .titleActions{overflow-x:auto;justify-content:flex-start;padding-bottom:2px;scrollbar-width:none;-ms-overflow-style:none;}
+  .titleActions::-webkit-scrollbar{display:none;}
+  .titleActions .btn{flex:0 0 auto;padding:8px 10px;font-size:9.5px;}
 }
 
 /* medium windows: keep the six title buttons inside the viewport */
@@ -241,6 +251,7 @@ canvas#game,#touchUI{touch-action:none;}
   .missionCard{min-width:0;}
   .btnrow{flex-direction:column;align-items:stretch;width:min(330px,88vw);gap:8px;}
   .btnrow .btn{width:100%;}
+  #screenTitle .titleActions{flex-direction:row;align-items:center;width:100%;gap:6px;}
 }
 
 /* short viewports: phone in landscape, small windows */
