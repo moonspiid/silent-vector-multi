@@ -1,12 +1,18 @@
-# SILENT VECTOR — v2.0 (solo + LAN co-op)
+# SILENT VECTOR — v2.0 (solo + co-op)
+
+<p align="center">
+  <b><a href="https://moonspiid.github.io/silent-vector-multi/">▶ PLAY IN THE BROWSER</a></b><br>
+  <sub>https://moonspiid.github.io/silent-vector-multi/</sub>
+</p>
 
 <p align="center">
   <img src="media/title-v2.png" alt="Silent Vector title screen with the co-op entries on the button row" width="720">
 </p>
 
-One game, two ways to play: the six missions **alone**, or **2 to 4 players on
-the same Wi-Fi** — one shared mission, no account, nothing to install, nothing
-routed through the internet.
+One game, two ways to play: the six missions **alone**, or **2 to 4 players**
+on one shared mission — no account, nothing to install. Open the link above,
+click **HOST CO-OP → ONLINE**, share the 4 character room code, done. On the
+same Wi-Fi you can skip the relay entirely with the **SAME WI-FI** mode.
 
 **What is new in 2.0**
 
