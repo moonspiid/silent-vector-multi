@@ -209,7 +209,7 @@ export class Game {
 
   togglePause() {
     if (this.mode !== 'solo') {
-      if (this.state === 'playing') this.toast('NO PAUSE IN CO-OP', 1400);
+      if (this.state === 'playing') this.cb.onCoopMenu && this.cb.onCoopMenu();
       return;
     }
     if (this.state === 'playing') {

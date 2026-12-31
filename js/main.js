@@ -2,7 +2,7 @@ import { Sound } from './audio.js';
 import { Game, LEVELS, formatTime } from './game.js';
 import { clamp } from './util.js';
 import { initTouch } from './touch.js';
-import { Coop } from './net.js';
+import { Coop, relayUrl } from './net.js';
 
 const sound = new Sound();
 const canvas = document.getElementById('game');
@@ -162,18 +162,21 @@ function setCoopStatus(text) {
 }
 
 function setCoopStrip(on) {
+  syncLeaveButton();
   const bar = document.getElementById('coopBar');
   if (bar) bar.classList.toggle('hidden', !on);
   document.querySelectorAll('.coopEntry').forEach((b) => b.classList.toggle('hidden', on));
 }
 
 function shareText() {
+  if (coop.room) return `CODE ${coop.room}`;
   if (coop.shareAddr) return coop.shareAddr;
   if (location.protocol === 'https:') return `wss://${location.host}`;
   return coop.ip ? `http://${coop.ip}:${coop.port}/` : location.host;
 }
 
 function renderCoopBar(roster, role) {
+  syncLeaveButton();
   setCoopStrip(true);
   const list = roster && roster.length ? roster : [];
   const share = document.getElementById('coopShare');
@@ -181,6 +184,8 @@ function renderCoopBar(roster, role) {
     share.textContent = shareText();
     share.title = 'Click to copy';
   }
+  const kind = document.getElementById('coopKind');
+  if (kind) kind.textContent = coop.room ? 'ONLINE' : 'LAN';
   const box = document.getElementById('coopPlayers');
   if (box) {
     box.innerHTML = list.map((r) => {
@@ -227,6 +232,44 @@ setInterval(() => {
 }, 3000);
 refreshNetInfo();
 
+let netMode = location.protocol === 'https:' ? 'online' : 'lan';
+
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function randomCode() {
+  let out = '';
+  for (let i = 0; i < 4; i++) out += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+  return out;
+}
+
+function applyNetMode() {
+  const online = netMode === 'online';
+  const isHost = coopMode === 'host';
+  document.querySelectorAll('#coopSwitch .seg').forEach((b) => {
+    b.classList.toggle('on', b.dataset.mode === netMode);
+  });
+  document.getElementById('coopCodeRow').classList.toggle('hidden', !online);
+  document.getElementById('coopAddrRow').classList.toggle('hidden', online || isHost);
+  const stored = localStorage.getItem('sv-coop-share') || '';
+  document.getElementById('coopShareAuto').classList.toggle('hidden', online || !isHost || !!stored);
+  document.getElementById('coopShareRow').classList.toggle('hidden', online || !isHost || !stored);
+  const code = document.getElementById('coopCode');
+  if (online && !code.value) code.value = randomCode();
+  document.getElementById('coopGo').classList.remove('hidden');
+  const https = location.protocol === 'https:';
+  document.getElementById('coopHint').textContent = online
+    ? (isHost
+      ? 'A room code is ready: share the page link and the code, up to 4 agents can join.'
+      : 'Type the room code the host gave you, then CONNECT.')
+    : (https
+      ? 'Same Wi-Fi play needs the game served by the host machine. On this page use ONLINE.'
+      : (isHost
+        ? 'This machine hosts the run: share the address below, everyone joins from the same Wi-Fi.'
+        : (coop.infoCache && coop.infoCache.host && coop.infoCache.self !== true
+          ? 'A session is live on this machine — the address is already filled in.'
+          : 'Type the address the host gave you (the IP alone is enough), on the same Wi-Fi.')));
+}
+
 function detectedAddr() {
   const info = coop.infoCache;
   if (info && info.ip) return `${info.ip}:${info.port || location.port || 12000}`;
@@ -237,28 +280,11 @@ function openCoop(mode) {
   coopMode = mode;
   setCoopStatus('');
   document.getElementById('coopTitle').textContent = mode === 'host' ? 'HOST A SESSION' : 'JOIN A SESSION';
-  document.getElementById('coopAddrRow').classList.toggle('hidden', mode === 'host');
-  const isHost = mode === 'host';
   const manual = document.getElementById('coopShareAddr');
   const stored = localStorage.getItem('sv-coop-share') || '';
-  document.getElementById('coopShareAuto').classList.toggle('hidden', !isHost || !!stored);
-  document.getElementById('coopShareRow').classList.toggle('hidden', !isHost || !stored);
   document.getElementById('coopShareAutoVal').textContent = detectedAddr();
-  if (isHost && stored && !manual.value) manual.value = stored;
-  const remote = location.protocol === 'https:';
-  document.getElementById('coopGo').classList.toggle('hidden', remote);
-  if (remote) {
-    document.getElementById('coopShareAuto').classList.add('hidden');
-    document.getElementById('coopShareRow').classList.add('hidden');
-    document.getElementById('coopAddrRow').classList.add('hidden');
-  }
-  document.getElementById('coopHint').textContent = remote
-    ? 'Co-op runs on the host machine: open the game from its own address (http://<host ip>:12000).'
-    : (isHost
-      ? 'This machine hosts the run: share the address below, everyone joins from the same Wi-Fi.'
-      : (coop.infoCache && coop.infoCache.host && coop.infoCache.self !== true
-        ? 'A session is live on this machine — the address is already filled in.'
-        : 'Type the address the host gave you (the IP alone is enough), on the same Wi-Fi.'));
+  if (mode === 'host' && stored && !manual.value) manual.value = stored;
+  applyNetMode();
   const addr = document.getElementById('coopAddr');
   if (mode === 'join' && !addr.value) addr.value = location.host;
   const name = document.getElementById('coopName');
@@ -270,6 +296,14 @@ async function coopConnect() {
   const name = (document.getElementById('coopName').value || 'AGENT').slice(0, 14);
   const typed = document.getElementById('coopAddr').value.trim();
   const addr = typed || location.host;
+  const online = netMode === 'online';
+  const room = (document.getElementById('coopCode').value || '')
+    .toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (online && room.length < 4) {
+    setCoopStatus('TYPE A 4 CHARACTER CODE');
+    return;
+  }
+  const opts = online ? { relay: relayUrl(), room } : {};
   try { localStorage.setItem('sv-coop-name', name); } catch (e) { /* private mode */ }
   const btn = document.getElementById('coopGo');
   btn.disabled = true;
@@ -277,7 +311,7 @@ async function coopConnect() {
   try {
     if (coopMode === 'host') {
       const manual = cleanShareAddr(document.getElementById('coopShareAddr').value);
-      const info = await coop.host(name);
+      const info = await coop.host(name, opts);
       coop.shareAddr = manual
         ? (/:\d+$/.test(manual) || manual.includes('://') ? manual : `${manual}:${location.port || 12000}`)
         : '';
@@ -290,7 +324,7 @@ async function coopConnect() {
       show('title');
       renderCards();
     } else {
-      await coop.join(name, addr);
+      await coop.join(name, addr, opts);
       renderCoopBar(coop.roster, 'client');
       show('title');
       renderCards();
@@ -305,10 +339,22 @@ async function coopConnect() {
   }
 }
 
+function syncLeaveButton() {
+  const inCoop = !!coop.role;
+  const resume = document.getElementById('btnResume');
+  const restart = document.getElementById('btnRestart');
+  const leave = document.getElementById('btnLeaveCoop');
+  if (resume) resume.textContent = inCoop ? 'BACK TO MISSION' : 'RESUME';
+  if (restart) restart.classList.toggle('hidden', inCoop);
+  if (leave) leave.classList.toggle('hidden', !inCoop);
+}
+
 function leaveCoop() {
   coop.leave();
   setCoopStrip(false);
+  game.stop();
   renderCards();
+  show('title');
 }
 
 const mapOverlay = document.getElementById('mapOverlay');
@@ -328,6 +374,11 @@ game.setCallbacks({
   onMap: (open) => {
     mapOverlay.classList.toggle('hidden', !open);
     if (open) renderBigMap();
+  },
+  onCoopMenu: () => {
+    game.keys.clear();
+    syncLeaveButton();
+    show('pause');
   },
   onPause: (paused) => {
     if (paused && game.mapOpen) game.toggleMap();
@@ -376,6 +427,10 @@ document.addEventListener('click', (e) => {
   else if (action === 'host') openCoop('host');
   else if (action === 'join') openCoop('join');
   else if (action === 'coopConnect') coopConnect();
+  else if (action === 'netMode') {
+    netMode = e.target.dataset.mode === 'online' ? 'online' : 'lan';
+    applyNetMode();
+  }
   else if (action === 'editShare') {
     document.getElementById('coopShareAuto').classList.add('hidden');
     const row = document.getElementById('coopShareRow');
@@ -386,7 +441,12 @@ document.addEventListener('click', (e) => {
   else if (action === 'help') show('help');
   else if (action === 'backToTitle') toTitle();
   else if (action === 'deploy') { lockLandscape(); deploy(); }
-  else if (action === 'resume') game.togglePause();
+  else if (action === 'resume') {
+    if (coop.role) {
+      game.keys.clear();
+      show(null);
+    } else game.togglePause();
+  }
   else if (action === 'restart') deploy();
   else if (action === 'quit') toTitle();
   else if (action === 'next') openBriefing(Math.min(pendingIndex + 1, LEVELS.length - 1));
@@ -402,7 +462,9 @@ updateMusicLabel();
 });
 
 document.getElementById('coopShare').addEventListener('click', async () => {
-  const text = shareText();
+  const text = coop.room
+    ? `${location.origin}${location.pathname} — room code ${coop.room}`
+    : shareText();
   try {
     await navigator.clipboard.writeText(text);
     game.toast('ADDRESS COPIED', 1200);

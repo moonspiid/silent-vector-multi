@@ -50,9 +50,9 @@ evolves on its own. The solo game is untouched.
    blue strip appears at the top with the address to share.
 
 3. **Everyone else** (PC, iPhone, Android…) opens the same address in a
-   browser, clicks **JOIN CO-OP**, types the host address and presses
-   **CONNECT**. The IP alone is enough (`192.168.1.20`); add `:port` only if
-   the host runs on another port.
+   browser, clicks **JOIN CO-OP** and presses **CONNECT** — the address is
+   already filled in. Without a local server, use **ONLINE** and share the room
+   code instead.
 
 4. The host picks the mission. Everybody deploys at the same time, from the
    same start point, to the same extraction zone.
@@ -69,11 +69,20 @@ leaving your network.
 | Window opens then closes at once | Run `start-server.bat` from the folder that contains it; it must stay next to `index.html`. |
 | Page does not open on a phone | The phone must be on the same Wi-Fi. Allow Python through the Windows firewall on **private** networks. |
 
-> **Why the game has to be opened from the host address.** A page served over
-> `https` (a public link, for example) is not allowed to open a connection to a
-> machine on your local network, so co-op only works when the game itself is
-> served by the host machine — the command above, or any static server on that
-> machine. A public link plays solo.
+### Two ways to connect
+
+The co-op screen has a **SAME WI-FI** / **ONLINE** switch.
+
+- **SAME WI-FI**: nothing leaves your network, but the game must be served by
+  the host machine (the command above). A page opened from an `https` link
+  cannot open a socket to a machine on your local network, so this mode is
+  greyed out there.
+- **ONLINE**: works from the public link, from anywhere. The host clicks
+  **HOST CO-OP → ONLINE** and a 4 character **room code** is ready; everyone
+  else clicks **JOIN CO-OP → ONLINE**, types the code and connects. No account,
+  no install, nothing to forward on the router. Frames pass through a small
+  relay on Cloudflare (`tools/cloudflare/worker.js`, free tier, one Durable
+  Object per room code).
 
 ### Typing an address by hand
 

@@ -1,0 +1,6 @@
+{
+  "main_module": "worker.js",
+  "compatibility_date": "2025-06-01",
+  "bindings": [{ "type": "durable_object_namespace", "name": "HUB", "class_name": "Hub" }],
+  "migrations": { "old_tag": "v1", "new_tag": "v1" }
+}

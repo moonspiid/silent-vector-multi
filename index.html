@@ -211,10 +211,15 @@
     <div class="tag">LAN CO-OP // UP TO 4 AGENTS</div>
     <h1 style="font-size:clamp(22px,3.4vw,36px)" id="coopTitle">JOIN A SESSION</h1>
     <div class="divider"></div>
+    <div class="coopSwitch" id="coopSwitch">
+      <button class="seg" data-action="netMode" data-mode="lan">SAME WI-FI</button>
+      <button class="seg" data-action="netMode" data-mode="online">ONLINE</button>
+    </div>
     <div class="coopHint" id="coopHint"></div>
     <div class="coopForm">
       <label class="field"><span>CALLSIGN</span><input id="coopName" maxlength="14" autocomplete="off" value="VECTOR"></label>
       <label class="field" id="coopAddrRow"><span>HOST ADDRESS</span><input id="coopAddr" maxlength="64" autocomplete="off" placeholder="192.168.1.20:12000"></label>
+      <label class="field hidden" id="coopCodeRow"><span>ROOM CODE</span><input id="coopCode" maxlength="6" autocomplete="off" placeholder="ABCD"></label>
       <div class="coopAuto hidden" id="coopShareAuto">
         <span class="coopLabel">ADDRESS TO SHARE</span>
         <b id="coopShareAutoVal">—</b>
@@ -288,8 +293,9 @@
     <h1 style="font-size:clamp(26px,4vw,44px)">MISSION IN PROGRESS</h1>
     <div class="divider"></div>
     <div class="btnrow">
-      <button class="btn primary" data-action="resume">RESUME</button>
-      <button class="btn" data-action="restart">RESTART</button>
+      <button class="btn primary" id="btnResume" data-action="resume">RESUME</button>
+      <button class="btn" id="btnRestart" data-action="restart">RESTART</button>
+      <button class="btn ghost hidden" id="btnLeaveCoop" data-action="coopLeave">LEAVE CO-OP</button>
       <button class="btn ghost" data-action="quit">QUIT</button>
     </div>
   </div>
