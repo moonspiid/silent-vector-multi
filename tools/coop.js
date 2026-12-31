@@ -117,7 +117,7 @@ const browsers = [];
 
     console.log('joining…');
     await sleep(3400);
-    const live = await c1.evaluate(() => document.querySelector('.coopButtons [data-action="join"]').textContent);
+    const live = await c1.evaluate(() => document.querySelector('.coopEntry[data-action="join"]').textContent);
     check('a client spots the live session on the title', live === 'JOIN LIVE SESSION', live);
     const prefill = await joinAuto(c1, 'KILO');
     check('the address fills itself in', prefill === PAGE_HOST, prefill);

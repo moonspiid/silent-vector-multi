@@ -206,8 +206,30 @@ canvas#game,#touchUI{touch-action:none;}
   .titleRight{width:330px;align-items:stretch;}
   .titleRight .missions{flex-direction:column;margin-top:0;gap:8px;}
   .titleRight .missionCard{min-width:0;}
-  .titleRight .btnrow{flex-direction:column;align-items:stretch;gap:8px;margin-top:16px;}
-  .titleRight .btn{width:100%;}
+  .titleRight .btnrow{flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:14px;}
+  .titleRight .btn{width:auto;flex:1 1 46%;min-width:0;padding:8px 6px;font-size:9.5px;letter-spacing:.1em;}
+}
+
+/* medium windows: keep the six title buttons inside the viewport */
+@media (min-height:561px) and (max-height:790px){
+  .agentArt{width:150px;}
+  #screenTitle h1{font-size:clamp(30px,3.6vw,48px);}
+  .titleLeft .divider{margin:12px 0;}
+  .missionInfo{font-size:11px;}
+  .missions{margin-top:6px;}
+  .missionCard{padding:8px 11px;}
+  .btnrow{margin-top:8px;gap:8px;}
+  .btn{padding:9px 14px;font-size:10.5px;}
+  .screen .footer,.creditWrap{display:none;}
+}
+@media (min-height:561px) and (max-height:790px) and (max-width:1099px){
+  .missions{
+    flex-wrap:nowrap;justify-content:center;overflow-x:auto;overflow-y:hidden;
+    width:100%;padding:0 6px;box-sizing:border-box;
+    scrollbar-width:none;-ms-overflow-style:none;
+  }
+  .missions::-webkit-scrollbar{display:none;}
+  .missionCard{flex:0 0 158px;min-width:0;padding:8px 10px;}
 }
 
 /* narrow phones: full-width mission rows and buttons */
@@ -389,7 +411,7 @@ html.touch-ui.portrait #rotateHint{display:flex;}
 #coopShare{font-size:11px;color:#b9ecff;letter-spacing:.02em;user-select:all;cursor:pointer;}
 #coopShare:hover{color:#eaf9ff;text-decoration:underline dotted;}
 .coopPlayers{display:flex;flex-wrap:wrap;gap:5px;}
-.coopButtons .btn.live{border-color:var(--accent-dim);color:#bff8d0;box-shadow:0 0 0 1px rgba(125,255,178,.18) inset;}
+.coopEntry.live{border-color:var(--accent-dim);color:#bff8d0;box-shadow:0 0 0 1px rgba(125,255,178,.18) inset;}
 .coopAuto{
   display:flex;align-items:center;gap:8px;justify-content:center;
   font-family:var(--mono);font-size:11px;color:#b9ecff;
@@ -424,8 +446,3 @@ html.touch-ui.portrait #rotateHint{display:flex;}
   font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--amber);
 }
 #screenCoop .btnrow{margin-top:18px;}
-/* Co-op entry stays out of the title flow: short screens have no spare height. */
-.coopButtons{
-  position:absolute;top:12px;left:50%;transform:translateX(-50%);
-  display:flex;gap:8px;justify-content:center;z-index:6;
-}

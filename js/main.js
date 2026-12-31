@@ -163,9 +163,8 @@ function setCoopStatus(text) {
 
 function setCoopStrip(on) {
   const bar = document.getElementById('coopBar');
-  const entry = document.querySelector('.coopButtons');
   if (bar) bar.classList.toggle('hidden', !on);
-  if (entry) entry.classList.toggle('hidden', on);
+  document.querySelectorAll('.coopEntry').forEach((b) => b.classList.toggle('hidden', on));
 }
 
 function shareText() {
@@ -216,7 +215,7 @@ async function refreshNetInfo() {
   if (!info) return;
   coop.infoCache = info;
   const live = !!info.host && coop.role !== 'host';
-  const btn = document.querySelector('.coopButtons [data-action="join"]');
+  const btn = document.querySelector('.coopEntry[data-action="join"]');
   if (btn) {
     btn.textContent = live ? 'JOIN LIVE SESSION' : 'JOIN CO-OP';
     btn.classList.toggle('live', live);
