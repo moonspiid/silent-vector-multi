@@ -246,6 +246,12 @@ function openCoop(mode) {
   document.getElementById('coopShareAutoVal').textContent = detectedAddr();
   if (isHost && stored && !manual.value) manual.value = stored;
   const remote = location.protocol === 'https:';
+  document.getElementById('coopGo').classList.toggle('hidden', remote);
+  if (remote) {
+    document.getElementById('coopShareAuto').classList.add('hidden');
+    document.getElementById('coopShareRow').classList.add('hidden');
+    document.getElementById('coopAddrRow').classList.add('hidden');
+  }
   document.getElementById('coopHint').textContent = remote
     ? 'Co-op runs on the host machine: open the game from its own address (http://<host ip>:12000).'
     : (isHost
