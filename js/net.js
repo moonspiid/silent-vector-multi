@@ -11,9 +11,17 @@ function wsUrl(addr) {
   a = a.replace(/^http:\/\//i, 'ws://').replace(/^https:\/\//i, 'wss://');
   const m = a.match(/^(wss?:\/\/[^/]+)(.*)$/i);
   if (!m) return null;
+  let origin = m[1];
+  const bare = origin.replace(/^wss?:\/\//i, '');
+  // "192.168.1.20" alone: assume the same port as the page, else the default
+  if (!/^\[[^\]]+\](:\d+)?$/.test(bare) && !/:\d+$/.test(bare)) {
+    const port = location.port && location.port !== '443' && location.port !== '80'
+      ? location.port : (location.protocol === 'https:' ? '' : '12000');
+    if (port) origin += `:${port}`;
+  }
   let path = m[2];
   if (!path || path === '/') path = '/ws';
-  return m[1] + path;
+  return origin + path;
 }
 
 export class Coop {
@@ -22,6 +30,7 @@ export class Coop {
     this.cb = cb;
     this.ws = null;
     this.role = null;
+    this.shareAddr = '';
     this.myId = 0;
     this.name = 'AGENT';
     this.roster = [];

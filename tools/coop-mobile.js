@@ -7,7 +7,6 @@ const fs = require('fs');
 const path = require('path');
 
 const URL = process.env.COOP_URL || 'http://127.0.0.1:12021/';
-const ADDR = URL.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
 const SHOTS = path.join(__dirname, 'shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -59,21 +58,25 @@ const state = (page) => page.evaluate(() => {
 
     await host.tap('[data-action="host"]');
     await sleep(250);
+    await host.type('#coopShareAddr', '10.1.2.3:9999');
     await host.tap('#coopGo');
     await sleep(900);
     check('a phone can host', await host.evaluate(() => window.__COOP__.role === 'host'));
+    const shown = await host.evaluate(() => document.getElementById('coopShare').textContent);
+    check('a typed address replaces the detected one', shown === '10.1.2.3:9999', shown);
     await host.screenshot({ path: path.join(SHOTS, 'coop-host-phone.png') });
 
     await cli.tap('[data-action="join"]');
     await sleep(250);
-    await cli.evaluate((a) => {
-      document.getElementById('coopAddr').value = a;
+    await cli.evaluate(() => {
+      // IP alone: the page port is used
+      document.getElementById('coopAddr').value = '127.0.0.1';
       document.getElementById('coopName').value = 'KILO';
-    }, ADDR);
+    });
     await cli.tap('#coopGo');
     await sleep(900);
     const roster = await host.evaluate(() => window.__COOP__.roster.length);
-    check('a phone can join', roster === 2, `roster=${roster}`);
+    check('a phone can join with the IP alone', roster === 2, `roster=${roster}`);
     await host.screenshot({ path: path.join(SHOTS, 'coop-lobby-phone.png') });
 
     await host.tap('.missionCard');

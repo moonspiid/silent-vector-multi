@@ -1,139 +1,147 @@
-# SILENT VECTOR — MULTI (réseau local)
+# SILENT VECTOR — MULTI (LAN)
 
 <p align="center">
-  <img src="media/title-mobile.png" alt="Écran titre de Silent Vector" width="560">
+  <img src="media/title-mobile.png" alt="Silent Vector title screen" width="560">
 </p>
+
+The same infiltration game, **for 2 to 4 players on the same Wi-Fi**: one shared
+mission, no account, nothing to install, nothing routed through the internet.
 
 <p align="center">
-  <img src="media/coop-lan.png" alt="Salon multi avec l'adresse à partager" width="560">
+  <img src="media/coop-lan.png" alt="Co-op lobby with the address to share" width="560">
 </p>
 
-Le même jeu d'infiltration, mais **à plusieurs, sur le même Wi-Fi** : 2 à 4
-agents, un seul écran de jeu, pas de compte, rien à installer, rien qui passe
-par internet.
+This is a copy of the solo game
+[moonspiid/silent-vector](https://github.com/moonspiid/silent-vector) that now
+evolves on its own. The solo game is untouched.
 
-Il s'agit d'une copie du jeu solo
-[moonspiid/silent-vector](https://github.com/moonspiid/silent-vector) qui évolue
-maintenant séparément. Le jeu solo n'est pas modifié.
+## Play together
 
-## Comment jouer à plusieurs
-
-1. **Sur un ordinateur** (celui qui héberge la partie), dans un terminal :
+1. **On one computer** (the host), in a terminal:
 
    ```bash
    python3 tools/net-server.py 12000
    ```
 
-   Il affiche une adresse du genre `http://192.168.1.20:12000/`.
+   It prints an address such as `http://192.168.1.20:12000/`.
 
-2. **Sur ce même ordinateur**, ouvrir cette adresse dans un navigateur et
-   cliquer **HOST CO-OP**. Une bande bleue apparaît en haut avec l'adresse à
-   partager.
+2. **On that same computer**, open the address in a browser and click
+   **HOST CO-OP**. A blue strip appears at the top with the address to share.
 
-3. **Les autres joueurs** (PC, iPhone, Android…) ouvrent la même adresse dans
-   leur navigateur, cliquent **JOIN CO-OP**, tapent l'adresse affichée chez
-   l'hôte (ex. `192.168.1.20:12000`) puis **CONNECT**.
+3. **Everyone else** (PC, iPhone, Android…) opens the same address in a
+   browser, clicks **JOIN CO-OP**, types the host address and presses
+   **CONNECT**. The IP alone is enough (`192.168.1.20`); add `:port` only if
+   the host runs on another port.
 
-4. L'hôte choisit la mission. Tout le monde part en même temps, au même point
-   d'extraction.
+4. The host picks the mission. Everybody deploys at the same time, from the
+   same start point, to the same extraction zone.
 
-Tous les appareils doivent être sur le même Wi-Fi. Aucun réglage de box, aucun
-compte, aucune donnée envoyée ailleurs.
+Every device must be on the same Wi-Fi. No router setup, no account, no data
+leaving your network.
 
-## Ce qui change à plusieurs
+### Typing an address by hand
+
+- **Host**: the game reads the address from the machine running the server. If
+  that machine has several network cards (VPN, Docker, virtual adapters) the
+  detected address may be the wrong one — type your own in **ADDRESS TO SHARE
+  (OPTIONAL)** before hosting, or edit it later. It is remembered in the
+  browser.
+- **Client**: the host address field accepts an IP, `ip:port`, `http://…` or
+  `ws://…`. A bare IP reuses the port of the page you loaded the game from,
+  otherwise 12000.
+- Click the address in the top strip to copy it (clipboard), handy to paste in
+  a group chat.
+
+## What changes with several players
 
 <p align="center">
-  <img src="media/coop-mission.png" alt="Deux agents dans la même mission" width="560">
+  <img src="media/coop-mission.png" alt="Two agents in the same mission" width="560">
 </p>
 
-- La carte garde la même taille (52 × 36) : ce n'est pas une grande carte, mais
-  plus d'agents dedans.
-- Les gardes sont plus nombreux : environ 3 par joueur (6 en solo, 12 à 15 à
-  4 joueurs).
-- Les objectifs et les alarmes sont communs : ce qu'un agent déclenche est vu
-  par tout le monde.
-- Extinction commune : tous les agents vivants doivent être dans la zone
-  d'extraction en même temps pour valider la mission.
-- La difficulté ne baisse pas : un garde qui voit un agent tire sur celui-ci,
-  les autres doivent couvrir.
+- The map keeps its size (52 × 36), it just holds more agents.
+- More guards: about 3 per player (6 in solo, 12 to 15 with 4 players).
+- Objectives, alarms and loot are shared: what one agent triggers, everyone
+  sees.
+- One common extraction: every living agent must stand in the zone at the same
+  time.
+- No pause: the run continues for everyone. `Esc` opens the tactical map; the
+  pause button only shows a message.
 
-## Commandes
+## Controls
 
-| Action | Clavier / souris |
+| Action | Keyboard / mouse |
 | --- | --- |
-| Se déplacer | ZQSD / WASD / flèches |
-| Viser | Souris |
-| Tirer / frapper | Clic gauche |
-| Recharger | R |
-| Interagir (fouille, sabotage) | maintenir E, à l'arrêt |
-| Changer d'arme | 1 couteau · 2 SD pistol · 3 MP5 · molette |
-| Sprinter (bruyant) | Maj |
-| S'accroupir (silencieux) | Ctrl ou C |
-| Carte tactique | T, ou clic sur la mini-carte |
-| Quitter la partie | Esc (retour au menu) |
+| Move | WASD / ZQSD / arrows |
+| Aim | Mouse |
+| Fire / knife strike | Left click |
+| Reload | R |
+| Interact (loot, sabotage) | hold E, standing still |
+| Switch weapon | 1 knife · 2 SD pistol · 3 MP5 · wheel |
+| Sprint (loud) | Shift |
+| Crouch (quiet) | Ctrl or C |
+| Tactical map | T, or click the minimap |
+| Leave the session | Esc (back to the title) |
 
-Sur téléphone, le jeu est en **paysage**. Bâton à gauche pour se déplacer,
-glisser ou appuyer à droite pour viser et tirer, boutons ACTION / RELOAD /
-CROUCH / WEAPON / PAUSE.
+On phone the game is **landscape only**. Left stick moves; tap or drag on the
+right side to aim and fire; ACTION / RELOAD / CROUCH / WEAPON / PAUSE buttons.
 
-Pas de pause en multi : la partie continue pour tout le monde. Esc ouvre la
-carte tactique ; le bouton pause est sans effet (avec un message).
+## Good to know
 
-## Bon à savoir
-
-- La partie tourne sur l'appareil de l'hôte. S'il ferme l'onglet ou change de
-  fenêtre, le jeu se met en pause pour tout le monde. Gardez-le au premier plan.
-- Si l'hôte quitte, la session se termine et les autres reviennent au menu.
-- 4 joueurs maximum.
-- La progression solo reste séparée : le multi ne débloque pas les missions du
-  jeu solo.
+- The run is simulated on the host device. If the host closes the tab or
+  switches away, the game pauses for everyone: keep it in the foreground.
+- If the host leaves, the session ends and the other players go back to the
+  title.
+- 4 players maximum.
+- Solo progress stays separate: co-op does not unlock solo missions.
 
 ## Missions
 
-| # | Mission | Lieu |
+| # | Mission | Setting |
 | --- | --- | --- |
-| 01 | KILO OUTPOST | poste avancé de milice |
-| 02 | RADAR STATION | station radar côtière |
-| 03 | THE VAULT | archives enterrées |
-| 04 | HARBOR NIGHT | port à conteneurs |
-| 05 | IRON BUNKER | bunker de commandement |
-| 06 | THE CITADEL | QG forteresse |
+| 01 | KILO OUTPOST | militia transit outpost |
+| 02 | RADAR STATION | coastal radar yard |
+| 03 | THE VAULT | buried archive |
+| 04 | HARBOR NIGHT | container port |
+| 05 | IRON BUNKER | underground command bunker |
+| 06 | THE CITADEL | fortress HQ |
 
-## Sons et musique
+## Sound
 
-Les sons sont synthétisés (WebAudio), sans fichier externe. Chaque mission a sa
-musique, un peu plus forte quand un garde vous repère. SOUND / MUSIC sur
-l'écran titre.
+Everything is synthesized in WebAudio (no external files): shots, footsteps,
+reloads, impacts, alarms, pickups. Each mission has its own music, slightly
+louder when a guard spots you. SOUND / MUSIC on the title screen.
 
-Musique : Kevin MacLeod (incompetech.com), licence Creative Commons Attribution
-4.0 (https://creativecommons.org/licenses/by/4.0/).
+Music: Kevin MacLeod (incompetech.com), licensed under Creative Commons
+Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
 
-## Technique
+## Tech
 
-- HTML5 Canvas 2D, modules ES, aucune étape de build.
-- Le serveur (`tools/net-server.py`, Python standard uniquement, zéro
-  dépendance) sert les fichiers et relaie les messages en WebSocket.
-- L'hôte simule la partie et envoie 20 instantanés par seconde ; chaque client
-  envoie ses entrées 30 fois par seconde et interpole l'affichage.
-- Les écarts de réseau sont lissés, l'épaisseur du trait reste identique.
+- HTML5 Canvas 2D and ES modules, no build step.
+- `tools/net-server.py` (Python standard library only, no dependency) serves
+  the files and relays messages over a WebSocket at `/ws`.
+- The host's browser runs the simulation and sends 20 snapshots per second
+  (about 0.5 to 1 KB each, ~20 KB/s per client); clients send their input 30
+  times per second and interpolate the rendering.
+- Guard behaviour, vision cones and pathfinding stay server-free: only the
+  host computes them.
 
-## Vérifications
+## Verification scripts
 
-Les tests pilotent Chromium via `puppeteer-core`.
+End-to-end checks drive Chromium through `puppeteer-core`.
 
 ```bash
 npm i puppeteer-core
-NODE_PATH=./node_modules node tools/game.js      # partie solo complète
-NODE_PATH=./node_modules node tools/ai.js        # bruit, alarme, poursuite
-NODE_PATH=./node_modules node tools/touch.js     # tactile, paysage
-NODE_PATH=./node_modules node tools/stages.js    # chargement des missions
+NODE_PATH=./node_modules node tools/game.js      # full solo run
+NODE_PATH=./node_modules node tools/ai.js        # noise, alarm, chase, A*
+NODE_PATH=./node_modules node tools/touch.js     # touch, landscape, auto-aim
+NODE_PATH=./node_modules node tools/stages.js    # every mission loads
 
-# multi : lancer d'abord le serveur, puis
+# co-op: start the server first
 python3 tools/net-server.py 12021 &
-COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop.js
-COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop-mobile.js
+COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop.js         # 26 checks
+COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop-mobile.js  # 9 checks, two phones
 ```
 
-`tools/shots.js` régénère les captures dans `tools/shots/` (non versionné).
+`tools/shots.js` regenerates screenshots into `tools/shots/` (git-ignored).
 
 Copyright © 2026 [moonspiid](https://twitter.com/moonspiid).

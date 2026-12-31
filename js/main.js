@@ -168,14 +168,19 @@ function setCoopStrip(on) {
   if (entry) entry.classList.toggle('hidden', on);
 }
 
+function shareText() {
+  if (coop.shareAddr) return coop.shareAddr;
+  if (location.protocol === 'https:') return `wss://${location.host}`;
+  return coop.ip ? `http://${coop.ip}:${coop.port}/` : location.host;
+}
+
 function renderCoopBar(roster, role) {
   setCoopStrip(true);
   const list = roster && roster.length ? roster : [];
   const share = document.getElementById('coopShare');
   if (share) {
-    share.textContent = location.protocol === 'https:'
-      ? `wss://${location.host}`
-      : (coop.ip ? `http://${coop.ip}:${coop.port}/` : location.host);
+    share.textContent = shareText();
+    share.title = 'Click to copy';
   }
   const box = document.getElementById('coopPlayers');
   if (box) {
@@ -197,20 +202,34 @@ function escapeHtml(t) {
   return String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// "192.168.1.20" -> "192.168.1.20:12000", "http://box:8080/x" -> "box:8080"
+function cleanShareAddr(raw) {
+  let a = String(raw || '').trim();
+  if (!a) return '';
+  a = a.replace(/^[a-z]+:\/\//i, '').replace(/\/+$/, '');
+  a = a.replace(/\/.*$/, '');
+  return a;
+}
+
 function openCoop(mode) {
   coopMode = mode;
   setCoopStatus('');
   document.getElementById('coopTitle').textContent = mode === 'host' ? 'HOST A SESSION' : 'JOIN A SESSION';
   document.getElementById('coopAddrRow').classList.toggle('hidden', mode === 'host');
+  document.getElementById('coopShareRow').classList.toggle('hidden', mode !== 'host');
   document.getElementById('coopHint').textContent = mode === 'host'
-    ? 'Start the LAN server on this device, then share the address it prints.'
-    : 'Type the address the host gave you, on the same Wi-Fi.';
+    ? 'Start the LAN server on this device, then share the address it prints. Type your own address below if the detected one is wrong.'
+    : 'Type the address the host gave you (IP alone is enough), on the same Wi-Fi.';
   const addr = document.getElementById('coopAddr');
   if (mode === 'join' && !addr.value && /^\d+\.\d+\.\d+\.\d+/.test(location.host)) {
     addr.value = location.host;
   }
   const name = document.getElementById('coopName');
   if (!name.value) name.value = game.touch ? 'AGENT' : 'VECTOR';
+  if (mode === 'host') {
+    const manual = document.getElementById('coopShareAddr');
+    if (!manual.value) manual.value = localStorage.getItem('sv-coop-share') || '';
+  }
   show('coop');
 }
 
@@ -222,7 +241,15 @@ async function coopConnect() {
   setCoopStatus('CONNECTING…');
   try {
     if (coopMode === 'host') {
+      const manual = cleanShareAddr(document.getElementById('coopShareAddr').value);
       const info = await coop.host(name);
+      coop.shareAddr = manual
+        ? (/:\d+$/.test(manual) || manual.includes('://') ? manual : `${manual}:${location.port || 12000}`)
+        : '';
+      try {
+        if (coop.shareAddr) localStorage.setItem('sv-coop-share', coop.shareAddr);
+        else localStorage.removeItem('sv-coop-share');
+      } catch (e) { /* private mode */ }
       setCoopStatus('');
       renderCoopBar(info.roster, 'host');
       show('title');
@@ -330,6 +357,16 @@ updateMusicLabel();
   else if (action === 'music') {
     sound.setMusicMuted(!sound.musicMuted);
     updateMusicLabel();
+  }
+});
+
+document.getElementById('coopShare').addEventListener('click', async () => {
+  const text = shareText();
+  try {
+    await navigator.clipboard.writeText(text);
+    game.toast('ADDRESS COPIED', 1200);
+  } catch (e) {
+    game.toast('COPY FAILED — SELECT IT', 1600);
   }
 });
 
