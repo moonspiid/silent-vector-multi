@@ -245,11 +245,14 @@ function openCoop(mode) {
   document.getElementById('coopShareRow').classList.toggle('hidden', !isHost || !stored);
   document.getElementById('coopShareAutoVal').textContent = detectedAddr();
   if (isHost && stored && !manual.value) manual.value = stored;
-  document.getElementById('coopHint').textContent = isHost
-    ? 'This machine hosts the run: share the address below, everyone joins from the same Wi-Fi.'
-    : (coop.infoCache && coop.infoCache.host && coop.infoCache.self !== true
-      ? 'A session is live on this machine — the address is already filled in.'
-      : 'Type the address the host gave you (the IP alone is enough), on the same Wi-Fi.');
+  const remote = location.protocol === 'https:';
+  document.getElementById('coopHint').textContent = remote
+    ? 'Co-op runs on the host machine: open the game from its own address (http://<host ip>:12000).'
+    : (isHost
+      ? 'This machine hosts the run: share the address below, everyone joins from the same Wi-Fi.'
+      : (coop.infoCache && coop.infoCache.host && coop.infoCache.self !== true
+        ? 'A session is live on this machine — the address is already filled in.'
+        : 'Type the address the host gave you (the IP alone is enough), on the same Wi-Fi.'));
   const addr = document.getElementById('coopAddr');
   if (mode === 'join' && !addr.value) addr.value = location.host;
   const name = document.getElementById('coopName');

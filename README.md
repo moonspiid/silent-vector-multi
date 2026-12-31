@@ -1,11 +1,22 @@
-# SILENT VECTOR — MULTI (LAN)
+# SILENT VECTOR — v2.0 (solo + LAN co-op)
 
 <p align="center">
-  <img src="media/title-mobile.png" alt="Silent Vector title screen" width="560">
+  <img src="media/title-v2.png" alt="Silent Vector title screen with the co-op entries on the button row" width="720">
 </p>
 
-The same infiltration game, **for 2 to 4 players on the same Wi-Fi**: one shared
-mission, no account, nothing to install, nothing routed through the internet.
+One game, two ways to play: the six missions **alone**, or **2 to 4 players on
+the same Wi-Fi** — one shared mission, no account, nothing to install, nothing
+routed through the internet.
+
+**What is new in 2.0**
+
+- **HOST CO-OP** and **JOIN CO-OP** now sit on the title button row, next to
+  SOUND and MUSIC, instead of floating above the title.
+- The address fills itself in: the join form uses the address the page was
+  loaded from, and the title shows **JOIN LIVE SESSION** when a host is already
+  waiting on that machine.
+- The lobby strip, the mission cards and the button row fit short windows and
+  phones in landscape without overlapping.
 
 <p align="center">
   <img src="media/coop-lan.png" alt="Co-op lobby with the address to share" width="560">
@@ -26,7 +37,8 @@ evolves on its own. The solo game is untouched.
    It prints an address such as `http://192.168.1.20:12000/`.
 
 2. **On that same computer**, open the address in a browser and click
-   **HOST CO-OP**. A blue strip appears at the top with the address to share.
+   **HOST CO-OP** (it is on the title button row, next to SOUND and MUSIC). A
+   blue strip appears at the top with the address to share.
 
 3. **Everyone else** (PC, iPhone, Android…) opens the same address in a
    browser, clicks **JOIN CO-OP**, types the host address and presses
@@ -38,6 +50,12 @@ evolves on its own. The solo game is untouched.
 
 Every device must be on the same Wi-Fi. No router setup, no account, no data
 leaving your network.
+
+> **Why the game has to be opened from the host address.** A page served over
+> `https` (a public link, for example) is not allowed to open a connection to a
+> machine on your local network, so co-op only works when the game itself is
+> served by the host machine — the command above, or any static server on that
+> machine. A public link plays solo.
 
 ### Typing an address by hand
 
