@@ -3,11 +3,22 @@ setlocal
 title SILENT VECTOR - LAN server
 cd /d "%~dp0"
 
-python --version >nul 2>nul && set "PY=python"
-if not defined PY py -3 --version >nul 2>nul && set "PY=py -3"
-if not defined PY python3 --version >nul 2>nul && set "PY=python3"
-if not defined PY goto nopython
+set "PY="
+python --version >nul 2>nul
+if not errorlevel 1 set "PY=python"
+if defined PY goto run
 
+py -3 --version >nul 2>nul
+if not errorlevel 1 set "PY=py -3"
+if defined PY goto run
+
+python3 --version >nul 2>nul
+if not errorlevel 1 set "PY=python3"
+if defined PY goto run
+
+goto nopython
+
+:run
 echo.
 echo  SILENT VECTOR - local network server
 echo  Keep this window open while you play.

@@ -31,7 +31,7 @@ evolves on its own. The solo game is untouched.
 1. **On one computer** (the host), start the server:
 
    - **Windows**: double-click `start-server.bat` in the game folder.
-   - **macOS / Linux**: double-click `start-server.sh`, or in a terminal:
+   - **macOS / Linux**: in a terminal, in the game folder:
 
      ```bash
      python3 tools/net-server.py 12000
