@@ -5,7 +5,7 @@
 //   COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop-online.js
 const puppeteer = require('puppeteer-core');
 
-const URL = process.env.COOP_URL || 'http://127.0.0.1:12021/';
+const URL = process.env.COOP_URL || 'http://127.0.0.1:12021/?online=1';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let pass = 0;
@@ -69,7 +69,6 @@ async function connect(page, name, code) {
 
     await host.click('[data-action="host"]');
     await sleep(250);
-    await host.click('#coopSwitch [data-mode="online"]');
     await sleep(250);
     const code = await host.evaluate(() => document.getElementById('coopCode').value);
     check('the host screen offers a room code', /^[A-Z0-9]{4}$/.test(code), code);
@@ -82,7 +81,6 @@ async function connect(page, name, code) {
 
     await cli.click('[data-action="join"]');
     await sleep(250);
-    await cli.click('#coopSwitch [data-mode="online"]');
     await sleep(250);
     await connect(cli, 'KILO', code);
     s = await state(cli);
@@ -109,7 +107,6 @@ async function connect(page, name, code) {
     // the client comes back before the host leaves, so it is still connected
     await cli.click('[data-action="join"]');
     await sleep(250);
-    await cli.click('#coopSwitch [data-mode="online"]');
     await connect(cli, 'KILO', code);
     await host.waitForFunction(() => window.__COOP__.roster.length === 2, { timeout: 8000 }).catch(() => {});
     check('a client can come back into the same room',
@@ -128,7 +125,6 @@ async function connect(page, name, code) {
     const late = `Z${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
     await cli.bringToFront();
     await sleep(300);
-    await cli.click('#coopSwitch [data-mode="online"]');
     await cli.evaluate((c) => { document.getElementById('coopCode').value = c; }, late);
     await cli.click('#coopGo');
     await sleep(3000);
@@ -138,7 +134,6 @@ async function connect(page, name, code) {
     await host.bringToFront();
     await host.click('[data-action="host"]');
     await sleep(250);
-    await host.click('#coopSwitch [data-mode="online"]');
     await host.evaluate((c) => { document.getElementById('coopCode').value = c; }, late);
     await host.click('#coopGo');
     await sleep(6000);

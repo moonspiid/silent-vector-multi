@@ -12,7 +12,8 @@
 One game, two ways to play: the six missions **alone**, or **2 to 4 players**
 on one shared mission — no account, nothing to install. Open the link above,
 click **HOST CO-OP → ONLINE**, share the 4 character room code, done. On the
-same Wi-Fi you can skip the relay entirely with the **SAME WI-FI** mode.
+same Wi-Fi you can skip the relay entirely by serving the game from the host
+machine (see **Same Wi-Fi** below).
 
 **What is new in 2.0**
 
@@ -77,18 +78,19 @@ leaving your network.
 
 ### Two ways to connect
 
-The co-op screen has a **SAME WI-FI** / **ONLINE** switch.
+The address in the browser bar decides which one you get, so there is nothing
+to switch:
 
-- **SAME WI-FI**: nothing leaves your network, but the game must be served by
-  the host machine (the command above). A page opened from an `https` link
-  cannot open a socket to a machine on your local network, so this mode is
-  greyed out there.
-- **ONLINE**: works from the public link, from anywhere. The host clicks
-  **HOST CO-OP → ONLINE** and a 4 character **room code** is ready; everyone
-  else clicks **JOIN CO-OP → ONLINE**, types the code and connects. No account,
-  no install, nothing to forward on the router. Frames pass through a small
-  relay on Cloudflare (`tools/cloudflare/worker.js`, free tier, one Durable
-  Object per room code).
+- **Same Wi-Fi** — open the address printed by `start-server`
+  (`http://192.168.1.20:12000`). The page talks straight to the host machine,
+  nothing leaves the network. The host sees **ADDRESS TO SHARE**, already
+  filled in, with a **COPY** button; everyone else opens that address and
+  presses **CONNECT**.
+- **Online** — open the public link. A secure page is not allowed to reach a
+  machine on the local network, so players pair through a 4 character **room
+  code** instead. Frames pass through a small relay on Cloudflare
+  (`tools/cloudflare/worker.js`, free tier, one Durable Object per room).
+  To test the online path from a local server, add `?online=1` to the URL.
 
 ### Typing an address by hand
 

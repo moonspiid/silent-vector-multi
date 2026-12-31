@@ -240,7 +240,11 @@ refreshNetInfo();
 
 // bumped with every release so a stale copy is easy to spot in the footer
 const BUILD = '2026-12-31c';
-let netMode = location.protocol === 'https:' ? 'online' : 'lan';
+// the page decides how players connect: a secure page cannot reach the local
+// network, so it always uses the relay; a page served by the host machine talks
+// to that machine directly
+const isOnline = () => location.protocol === 'https:'
+  || new URLSearchParams(location.search).has('online');
 let connecting = false;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -253,20 +257,8 @@ function randomCode() {
 }
 
 function applyNetMode() {
-  const https = location.protocol === 'https:';
-  // a secure page cannot open a socket to the local network: no point offering it
-  if (https) netMode = 'online';
-  const online = netMode === 'online';
-  const lanSeg = document.querySelector('#coopSwitch .seg[data-mode="lan"]');
-  if (lanSeg) {
-    lanSeg.classList.toggle('off', https);
-    lanSeg.setAttribute('aria-disabled', https ? 'true' : 'false');
-    lanSeg.title = https ? 'Same Wi-Fi needs the game served by the host machine' : '';
-  }
+  const online = isOnline();
   const isHost = coopMode === 'host';
-  document.querySelectorAll('#coopSwitch .seg').forEach((b) => {
-    b.classList.toggle('on', b.dataset.mode === netMode);
-  });
   document.getElementById('coopCodeRow').classList.toggle('hidden', !online);
   document.getElementById('coopAddrRow').classList.toggle('hidden', online || isHost);
   const stored = localStorage.getItem('sv-coop-share') || '';
@@ -337,7 +329,7 @@ async function coopConnect() {
   const name = (document.getElementById('coopName').value || 'AGENT').slice(0, 14);
   const typed = document.getElementById('coopAddr').value.trim();
   const addr = typed || location.host;
-  const online = netMode === 'online';
+  const online = isOnline();
   const room = (document.getElementById('coopCode').value || '')
     .toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   if (online && room.length < 4) {
@@ -502,16 +494,6 @@ document.addEventListener('click', (e) => {
   else if (action === 'host') openCoop('host');
   else if (action === 'join') openCoop('join');
   else if (action === 'coopConnect') coopConnect();
-  else if (action === 'netMode') {
-    const wanted = e.target.dataset.mode === 'online' ? 'online' : 'lan';
-    if (wanted === 'lan' && location.protocol === 'https:') {
-      setCoopStatus('SAME WI-FI NEEDS THE GAME SERVED BY THE HOST PC — start-server, then http://192.168.x.x:12000');
-      return;
-    }
-    netMode = wanted;
-    setCoopStatus('');
-    applyNetMode();
-  }
   else if (action === 'copyShare') copyText(`http://${shareAddress()}/`);
   else if (action === 'editShare') {
     document.getElementById('coopShareAuto').classList.add('hidden');

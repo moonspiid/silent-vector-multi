@@ -284,7 +284,6 @@ canvas#game,#touchUI{touch-action:none;}
   #screenCoop .tag{margin-bottom:4px;}
   #screenCoop h1{font-size:20px !important;}
   #screenCoop .divider{margin:8px 0;}
-  #screenCoop .coopSwitch{margin:0 0 6px;}
   #screenCoop .coopHint{font-size:9px;line-height:1.4;margin:4px 0 6px;}
   #screenCoop .coopForm{gap:6px;}
   #screenCoop .field{gap:3px;}
@@ -435,15 +434,6 @@ html.touch-ui.portrait #rotateHint{display:flex;}
 #coopShare:hover{color:#eaf9ff;text-decoration:underline dotted;}
 .coopPlayers{display:flex;flex-wrap:wrap;gap:5px;}
 .coopEntry.live{border-color:var(--accent-dim);color:#bff8d0;box-shadow:0 0 0 1px rgba(125,255,178,.18) inset;}
-.coopSwitch{display:flex;gap:0;justify-content:center;margin:2px 0 10px;}
-.coopSwitch .seg{
-  font-family:var(--mono);font-size:9px;letter-spacing:.14em;padding:6px 14px;
-  background:rgba(8,16,15,.6);color:var(--muted);border:1px solid var(--line);cursor:pointer;
-}
-.coopSwitch .seg:first-child{border-radius:3px 0 0 3px;}
-.coopSwitch .seg:last-child{border-radius:0 3px 3px 0;border-left:0;}
-.coopSwitch .seg.off{opacity:.5;cursor:pointer;border-style:dashed;}
-.seg.on{color:#0a1410;background:var(--accent);border-color:var(--accent);}
 #coopCode{text-transform:uppercase;letter-spacing:.3em;}
 .coopAuto{
   display:flex;align-items:center;gap:8px;justify-content:center;
