@@ -142,6 +142,11 @@ function toTitle() {
   show('title');
 }
 
+function showBuild() {
+  const el = document.getElementById('copyrightLine');
+  if (el && !el.textContent.includes(BUILD)) el.insertAdjacentText('beforeend', ` · ${BUILD}`);
+}
+
 function updateMuteLabel() {
   const b = document.querySelector('[data-action="mute"]');
   if (b) b.textContent = sound.muted ? 'SOUND: OFF' : 'SOUND: ON';
@@ -233,6 +238,8 @@ setInterval(() => {
 }, 3000);
 refreshNetInfo();
 
+// bumped with every release so a stale copy is easy to spot in the footer
+const BUILD = '2026-12-31b';
 let netMode = location.protocol === 'https:' ? 'online' : 'lan';
 let connecting = false;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -583,6 +590,7 @@ function loop(now) {
 
 renderCards();
 updateMuteLabel();
+showBuild();
 show('title');
 updateOrientation();
 requestAnimationFrame(loop);

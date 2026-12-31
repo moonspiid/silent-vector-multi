@@ -281,6 +281,17 @@ canvas#game,#touchUI{touch-action:none;}
   #screenHelp h1{font-size:22px;}
   #screenHelp .tag,#screenBrief .tag,#screenWin .tag,#screenFail .tag{margin-bottom:2px;}
   #screenHelp .divider,#screenBrief .divider,#screenWin .divider,#screenFail .divider{margin:8px 0;}
+  #screenCoop .tag{margin-bottom:4px;}
+  #screenCoop h1{font-size:20px !important;}
+  #screenCoop .divider{margin:8px 0;}
+  #screenCoop .coopSwitch{margin:0 0 6px;}
+  #screenCoop .coopHint{font-size:9px;line-height:1.4;margin:4px 0 6px;}
+  #screenCoop .coopForm{gap:6px;}
+  #screenCoop .field{gap:3px;}
+  #screenCoop .field input{padding:7px 10px;font-size:11px;}
+  #screenCoop .coopStatus{font-size:9px;min-height:12px;margin-top:4px;}
+  #screenCoop .btnrow{margin-top:8px;}
+  #screenCoop .btn{padding:8px 16px;font-size:10.5px;}
   #screenHelp .helpGrid{font-size:9.5px;gap:2px 16px;margin-top:2px;}
   #screenHelp .missionInfo{font-size:9.5px;line-height:1.45;}
   #screenBrief h1{font-size:28px !important;}
@@ -465,4 +476,9 @@ html.touch-ui.portrait #rotateHint{display:flex;}
   min-height:16px;margin:14px 0 4px;text-align:center;
   font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--amber);
 }
+/* the co-op screen keeps its content centred, and scrolls instead of clipping
+   the CONNECT row when the window is short */
+#screenCoop{overflow-y:auto;}
+#screenCoop > :first-child{margin-top:auto;}
+#screenCoop > :last-child{margin-bottom:auto;}
 #screenCoop .btnrow{margin-top:18px;}
