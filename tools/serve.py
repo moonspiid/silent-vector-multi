@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Dev server for the game: python3 tools/serve.py [port]"""
+import functools
+import http.server
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 12000
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-store')
+        super().end_headers()
+
+
+if __name__ == '__main__':
+    os.chdir(ROOT)
+    http.server.ThreadingHTTPServer(('0.0.0.0', PORT), Handler).serve_forever()

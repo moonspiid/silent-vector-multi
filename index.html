@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#04070a">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<meta name="full-screen" content="yes">
+<meta name="x5-fullscreen" content="true">
+<title>SILENT VECTOR — Operation Blacksite</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <linearGradient id="artHelmet" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#60776a"/>
+        <stop offset="0.5" stop-color="#293d33"/>
+        <stop offset="1" stop-color="#081a14"/>
+      </linearGradient>
+      <linearGradient id="artArmor" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#355345"/>
+        <stop offset="0.5" stop-color="#172d26"/>
+        <stop offset="1" stop-color="#071510"/>
+      </linearGradient>
+      <radialGradient id="artHalo">
+        <stop offset="0" stop-color="#1c9b61" stop-opacity="0.4"/>
+        <stop offset="1" stop-color="#0a3426" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="artGlow">
+        <feGaussianBlur stdDeviation="7"/>
+      </filter>
+    </defs>
+    <symbol id="agentArt" viewBox="0 0 600 680">
+      <circle cx="300" cy="310" r="290" fill="url(#artHalo)"/>
+      <path d="M115 426Q142 376 226 355L374 355Q460 376 485 426L548 650Q300 692 52 650 Z"
+            fill="url(#artArmor)" stroke="#527762" stroke-width="4"/>
+      <path d="M130 430L80 600L139 623L190 444 Z" fill="#1c3329" stroke="#506f5d" stroke-width="3"/>
+      <path d="M470 430L520 600L461 623L410 444 Z" fill="#1c3329" stroke="#506f5d" stroke-width="3"/>
+      <path d="M227 318L216 391Q300 431 384 391L373 318 Z" fill="#233d31" stroke="#4b705c" stroke-width="4"/>
+      <path d="M187 213Q183 81 300 72Q417 81 413 213L402 268L198 268 Z"
+            fill="url(#artHelmet)" stroke="#6b8d76" stroke-width="5"/>
+      <rect x="275" y="83" width="50" height="69" rx="8" fill="#13261f" stroke="#819586" stroke-width="4"/>
+      <rect x="285" y="98" width="30" height="35" rx="4" fill="#071510"/>
+      <rect x="171" y="207" width="35" height="96" rx="14" fill="#13291f" stroke="#6d8a75" stroke-width="5"/>
+      <rect x="394" y="207" width="35" height="96" rx="14" fill="#13291f" stroke="#6d8a75" stroke-width="5"/>
+      <path d="M210 255L390 255L379 342Q300 391 221 342 Z" fill="#0b2119" stroke="#4d705b" stroke-width="4"/>
+      <path d="M244 315Q300 342 356 315" fill="none" stroke="#385947" stroke-width="5"/>
+      <path d="M199 211Q300 189 401 211L394 270Q300 297 206 270 Z" fill="#020d0a" stroke="#829a87" stroke-width="7"/>
+      <path d="M217 222Q300 207 383 222L378 260Q300 277 222 260 Z" fill="#102e23" stroke="#2a7750" stroke-width="3"/>
+      <ellipse cx="259" cy="241" rx="12" ry="7" fill="#63ffa4" filter="url(#artGlow)"/>
+      <ellipse cx="341" cy="241" rx="12" ry="7" fill="#63ffa4" filter="url(#artGlow)"/>
+      <circle cx="259" cy="241" r="5" fill="#9bffbf"/>
+      <circle cx="341" cy="241" r="5" fill="#9bffbf"/>
+      <path d="M201 386L232 392L249 546L216 552 Z" fill="#354d3e" stroke="#718a74" stroke-width="4"/>
+      <path d="M399 386L368 392L351 546L384 552 Z" fill="#354d3e" stroke="#718a74" stroke-width="4"/>
+      <path d="M170 479Q300 451 430 479L445 632Q300 661 155 632 Z" fill="url(#artArmor)" stroke="#627d68" stroke-width="5"/>
+      <g fill="#10271d" stroke="#5a7963" stroke-width="3">
+        <rect x="194" y="518" width="64" height="87" rx="7"/>
+        <rect x="268" y="518" width="64" height="87" rx="7"/>
+        <rect x="342" y="518" width="64" height="87" rx="7"/>
+        <rect x="227" y="608" width="146" height="43" rx="8"/>
+      </g>
+      <path d="M435 445 L447 295" stroke="#91b19a" stroke-width="7"/>
+      <rect x="407" y="433" width="70" height="110" rx="9" fill="#10251c" stroke="#779b80" stroke-width="4"/>
+      <rect x="420" y="450" width="44" height="25" rx="4" fill="#1b6944"/>
+      <circle cx="443" cy="462" r="7" fill="#80ffab"/>
+      <path d="M422 491 H461M422 503 H461M422 515 H451" stroke="#496f56" stroke-width="5"/>
+      <path d="M119 461L180 441L189 496L135 520 Z" fill="#294235" stroke="#708a75" stroke-width="4"/>
+      <path d="M481 461L420 441L411 496L465 520 Z" fill="#294235" stroke="#708a75" stroke-width="4"/>
+    </symbol>
+  </svg>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="missionPanel">
+      <button id="missionHeader" type="button">
+        <span id="missionName">MISSION</span>
+        <span id="missionCount">0/0</span>
+        <span id="missionChevron">&#9662;</span>
+      </button>
+      <div id="objectiveList"></div>
+    </div>
+
+    <div id="minimapWrap" role="button" tabindex="0" aria-label="Open the tactical map" title="Open the tactical map (T)">
+      <canvas id="minimap" width="432" height="330"></canvas>
+      <div id="minimapLabel">TACMAP · T</div>
+    </div>
+
+    <div id="bottomLeft">
+      <div id="healthRow">
+        <div id="healthLabel">HEALTH</div>
+        <div id="healthBar"><div id="healthFill"></div></div>
+      </div>
+      <div id="weaponPanel">
+        <div>
+          <div id="weaponName">SD PISTOL</div>
+          <div id="reloadBar" class="hidden"><div id="reloadFill"></div></div>
+        </div>
+        <div id="ammo"><span id="ammoNow">12</span><small id="ammoRes"> / 48</small></div>
+      </div>
+    </div>
+
+    <div id="stancePanel" data-stance="standing">
+      <svg viewBox="0 0 40 56" aria-hidden="true">
+        <g class="st-figure st-stand">
+          <path d="M19 29 L14 50" class="s" stroke-width="6"/>
+          <path d="M22 29 L26 50" class="s" stroke-width="6"/>
+          <path d="M14 50 L10 50" class="s" stroke-width="5"/>
+          <path d="M26 50 L31 50" class="s" stroke-width="5"/>
+          <path d="M20 17 L17 27" class="s" stroke-width="4.5"/>
+          <path d="M21 16 L31 21" class="s" stroke-width="4.5"/>
+          <path d="M19 13 C17.5 18 17.5 24 18.5 29 L23.5 29 C24.5 24 24.5 18 23 13 Z" class="f"/>
+          <circle cx="31" cy="21" r="2.2" class="f"/>
+          <circle cx="23" cy="9" r="5" class="f"/>
+          <rect x="30" y="19" width="9" height="3" rx="1" class="f"/>
+        </g>
+
+        <g class="st-figure st-crouch">
+          <path d="M17 37 L13 45 L15 51" class="s" stroke-width="6"/>
+          <path d="M20 37 L25 44 L24 51" class="s" stroke-width="6"/>
+          <path d="M15 51 L11 51" class="s" stroke-width="5"/>
+          <path d="M24 51 L29 51" class="s" stroke-width="5"/>
+          <path d="M21 25 L18 34" class="s" stroke-width="4.5"/>
+          <path d="M23 26 L33 30" class="s" stroke-width="4.5"/>
+          <path d="M22 22 C20 27 18 32 17 37 L22 38 C23 32 24 27 25 22 Z" class="f"/>
+          <circle cx="33" cy="30" r="2.2" class="f"/>
+          <circle cx="26" cy="19" r="5" class="f"/>
+          <rect x="32" y="28" width="8" height="3" rx="1" class="f"/>
+        </g>
+      </svg>
+      <div id="stanceLabel">STANDING</div>
+    </div>
+
+    <div id="alertBanner">SPOTTED</div>
+    <div id="toast"></div>
+
+    <div id="controlsHint">
+      <b>WASD / ZQSD</b> move · <b>SHIFT</b> sprint · <b>CTRL</b> crouch<br>
+      <b>CLICK</b> fire · <b>R</b> reload · <b>E</b> interact · <b>1-3</b> weapons · <b>ESC</b> pause
+    </div>
+  </div>
+
+  <div id="touchUI" class="hidden">
+    <button id="tFire" class="tbtn fire">FIRE<small>FIRE</small></button>
+    <button id="tPause" class="tbtn">II<small>PAUSE</small></button>
+    <button id="tInteract" class="tbtn">E<small>ACTION</small></button>
+    <button id="tReload" class="tbtn">R<small>RELOAD</small></button>
+    <button id="tCrouch" class="tbtn">C<small>CROUCH</small></button>
+    <button id="tWeapon" class="tbtn">&#8635;<small>WEAPON</small></button>
+  </div>
+
+  <div id="rotateHint">
+    <div class="artWrap rotWrap"><div class="beacon"></div><img class="agentArt rotArt" src="assets/soldat.png" alt="AGENT VECTOR"></div>
+    <div class="rotGame">SILENT VECTOR</div>
+    <div class="rotGameSub">CLANDESTINE OPERATION // 2D TACTICAL</div>
+    <div class="rotPhone"></div>
+    <div class="rotTitle">ROTATE YOUR PHONE</div>
+    <div class="rotSub">This game is played in landscape</div>
+    <button class="btn primary" id="btnRotate">GO LANDSCAPE</button>
+  </div>
+
+  <!-- TITLE -->
+  <div id="screenTitle" class="screen">
+    <div class="titleWrap">
+      <div class="titleLeft">
+        <div class="artWrap"><div class="beacon"></div><img class="agentArt titleArt" src="assets/soldat.png" alt="AGENT VECTOR"></div>
+        <div class="agentCaption">AGENT VECTOR</div>
+        <div class="tag">CLANDESTINE OPERATION // 2D TACTICAL</div>
+        <h1><span>SILENT</span>&nbsp;VECTOR</h1>
+        <div class="subtitle">INFILTRATION · STEALTH · EXTRACTION</div>
+        <div class="divider"></div>
+        <div class="missionInfo">
+          You are agent <b>VECTOR</b>. No backup, no cover.<br>
+          Infiltrate, retrieve, destroy — and get out alive.
+        </div>
+      </div>
+      <div class="titleRight">
+        <div id="coopBar" class="coopBar hidden">
+          <span class="coopLabel">LAN</span>
+          <div class="coopPlayers" id="coopPlayers"></div>
+          <b id="coopShare">—</b>
+          <span class="coopState" id="coopState"></span>
+          <button class="btn ghost small" data-action="coopLeave">LEAVE</button>
+        </div>
+        <div class="coopButtons">
+          <button class="btn ghost small" data-action="host">HOST CO-OP</button>
+          <button class="btn ghost small" data-action="join">JOIN CO-OP</button>
+        </div>
+        <div class="missions" id="missionCards"></div>
+        <div class="btnrow">
+          <button class="btn primary" id="btnContinue" data-action="continue">CONTINUE</button>
+          <button class="btn" data-action="help">HOW TO PLAY</button>
+          <button class="btn ghost small" data-action="mute">SOUND: ON</button>
+          <button class="btn ghost small" data-action="music">MUSIC: ON</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer">CLICK A MISSION TO DEPLOY</div>
+    <div class="creditWrap">
+      <div class="credit">Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+      <div class="credit copy" id="copyrightLine">© 2026 <a href="https://twitter.com/moonspiid" target="_blank" rel="noopener noreferrer">moonspiid</a></div>
+    </div>
+  </div>
+
+  <!-- CO-OP -->
+  <div id="screenCoop" class="screen hidden">
+    <div class="tag">LAN CO-OP // UP TO 4 AGENTS</div>
+    <h1 style="font-size:clamp(22px,3.4vw,36px)" id="coopTitle">JOIN A SESSION</h1>
+    <div class="divider"></div>
+    <div class="coopHint" id="coopHint"></div>
+    <div class="coopForm">
+      <label class="field"><span>CALLSIGN</span><input id="coopName" maxlength="14" autocomplete="off" value="VECTOR"></label>
+      <label class="field" id="coopAddrRow"><span>HOST ADDRESS</span><input id="coopAddr" maxlength="64" autocomplete="off" placeholder="192.168.1.20:12000"></label>
+    </div>
+    <div class="coopStatus" id="coopStatus"></div>
+    <div class="btnrow">
+      <button class="btn primary" id="coopGo" data-action="coopConnect">CONNECT</button>
+      <button class="btn ghost" data-action="backToTitle">BACK</button>
+    </div>
+  </div>
+
+  <!-- HELP -->
+  <div id="screenHelp" class="screen hidden">
+    <div class="tag">MISSIONS MANUAL</div>
+    <h1 style="font-size:clamp(24px,4vw,40px)">HOW TO PLAY</h1>
+    <div class="divider"></div>
+    <div class="helpGrid kbOnly">
+      <div><b>WASD / ZQSD</b></div><div>move</div>
+      <div><b>Mouse</b></div><div>aim</div>
+      <div><b>Left click</b></div><div>fire / knife attack</div>
+      <div><b>R</b></div><div>reload</div>
+      <div><b>E</b></div><div>interact (loot, sabotage)</div>
+      <div><b>1 / 2 / 3</b></div><div>knife / SD pistol / SMG</div>
+      <div><b>Shift</b></div><div>sprint (loud)</div>
+      <div><b>Ctrl</b> or <b>C</b></div><div>crouch (quiet)</div>
+      <div><b>M</b></div><div>mute</div>
+      <div><b>Esc</b></div><div>pause</div>
+    </div>
+    <div class="helpGrid touchOnly">
+      <div><b>Left stick</b></div><div>move</div>
+      <div><b>Right side</b></div><div>aim / fire</div>
+      <div><b>FIRE</b></div><div>shoot</div>
+      <div><b>ACTION</b></div><div>loot / sabotage</div>
+      <div><b>RELOAD</b></div><div>reload</div>
+      <div><b>CROUCH</b></div><div>stay quiet</div>
+      <div><b>WEAPON</b></div><div>switch gun</div>
+      <div><b>PAUSE</b></div><div>pause</div>
+    </div>
+    <div class="divider"></div>
+    <div class="missionInfo" style="font-size:11.5px">
+      Guards see in a cone. Stay out of sight, crouch,<br>
+      use bushes and crates. The knife and the SD pistol are silent.<br>
+      <span class="warn">An alarm draws every nearby guard: strike fast and vanish.</span>
+    </div>
+    <div class="missionInfo touchOnlyBlock" style="font-size:10.5px">
+      VECTOR turns toward your aim; when you fire he auto-aims at the closest enemy in line of sight.
+    </div>
+    <div class="btnrow"><button class="btn primary" data-action="backToTitle">BACK</button></div>
+  </div>
+
+  <!-- BRIEFING -->
+  <div id="screenBrief" class="screen hidden">
+    <div class="tag">BRIEFING</div>
+    <div class="kicker" id="briefCode">MISSION 1 / 6</div>
+    <h1 id="briefName" style="font-size:clamp(26px,5vw,56px)">KILO OUTPOST</h1>
+    <div class="divider"></div>
+    <div class="missionInfo" id="briefText"></div>
+    <div class="btnrow">
+      <button class="btn primary" data-action="deploy">DEPLOY</button>
+      <button class="btn ghost" data-action="backToTitle">ABORT</button>
+    </div>
+  </div>
+
+  <!-- PAUSE -->
+  <div id="screenPause" class="screen hidden blur">
+    <div class="tag">PAUSE</div>
+    <h1 style="font-size:clamp(26px,4vw,44px)">MISSION IN PROGRESS</h1>
+    <div class="divider"></div>
+    <div class="btnrow">
+      <button class="btn primary" data-action="resume">RESUME</button>
+      <button class="btn" data-action="restart">RESTART</button>
+      <button class="btn ghost" data-action="quit">QUIT</button>
+    </div>
+  </div>
+
+  <!-- DEFEAT -->
+  <div id="screenFail" class="screen hidden blur">
+    <div class="tag" style="color:var(--red)">AGENT DOWN</div>
+    <h1 style="font-size:clamp(26px,5vw,56px);color:var(--red)">MISSION FAILED</h1>
+    <div class="divider"></div>
+    <div class="missionInfo" id="failText">VECTOR was neutralized. The enemy is at maximum alert.</div>
+    <div class="btnrow">
+      <button class="btn primary" data-action="restart">RETRY</button>
+      <button class="btn ghost" data-action="quit">BACK TO MENU</button>
+    </div>
+  </div>
+
+  <!-- WIN -->
+  <div id="screenWin" class="screen hidden blur">
+    <div class="tag" style="color:var(--accent)">EXTRACTION SUCCESSFUL</div>
+    <h1 style="font-size:clamp(26px,5vw,56px)">MISSION COMPLETE</h1>
+    <div class="divider"></div>
+    <div class="stats" id="winStats"></div>
+    <img id="winArt" src="assets/win-operator.png" alt="">
+    <div class="btnrow">
+      <button class="btn primary" data-action="next">NEXT MISSION</button>
+      <button class="btn" data-action="restart">REPLAY</button>
+      <button class="btn ghost" data-action="quit">MENU</button>
+    </div>
+  </div>
+</div>
+
+  <!-- TACTICAL MAP -->
+  <div id="mapOverlay" class="hidden">
+    <div id="mapPanel">
+      <div id="mapHead">
+        <span id="mapTitle">TACMAP</span>
+        <span id="mapHint">T / ESC TO CLOSE</span>
+      </div>
+      <canvas id="bigmap" width="1180" height="720"></canvas>
+      <div id="mapFoot">
+        <span class="mapKey"><i class="kObj"></i>OBJECTIVE</span>
+        <span class="mapKey"><i class="kExit"></i>EXTRACTION</span>
+        <span class="mapKey"><i class="kEnemy"></i>ENEMY</span>
+        <span class="mapKey"><i class="kYou"></i>VECTOR</span>
+        <button id="mapClose" type="button">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

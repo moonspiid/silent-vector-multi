@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Mission music — Silent Vector</title>
+<style>
+  :root { --bg:#070b09; --panel:#0d1512; --line:rgba(125,255,178,.18); --text:#eafff4; --muted:#8fa89b; --accent:#7dffb2; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(120% 90% at 50% 0%, #0d1a15 0%, var(--bg) 70%); color:var(--text);
+         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding:22px 16px 40px; }
+  h1 { font-size:15px; letter-spacing:.3em; text-transform:uppercase; margin:0 0 6px; text-align:center; }
+  p.note { color:var(--muted); font-size:10.5px; letter-spacing:.1em; margin:0 0 18px; line-height:1.8; text-align:center; }
+  .list { display:grid; gap:8px; max-width:680px; margin:0 auto; }
+  .row { display:flex; align-items:center; gap:12px; padding:11px 14px; background:var(--panel);
+         border:1px solid var(--line); border-radius:6px; }
+  .row.playing { border-color:var(--accent); box-shadow:0 0 0 1px rgba(125,255,178,.25) inset; }
+  .num { color:var(--muted); font-size:10px; letter-spacing:.16em; width:56px; flex:none; }
+  .meta { flex:1; min-width:0; }
+  .mission { font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+  .track { color:var(--muted); font-size:10px; letter-spacing:.1em; margin-top:3px; }
+  .credits { max-width:680px; margin:20px auto 0; color:var(--muted); font-size:10px; letter-spacing:.08em; line-height:1.8; text-align:center; }
+  button { appearance:none; background:transparent; color:var(--accent); border:1px solid var(--accent);
+           padding:7px 14px; font:inherit; font-size:10px; letter-spacing:.18em; text-transform:uppercase; border-radius:4px; cursor:pointer; flex:none; }
+  button:active { background:rgba(125,255,178,.12); }
+  .row.playing button { background:rgba(125,255,178,.16); }
+  .bar { height:2px; background:rgba(255,255,255,.07); border-radius:2px; overflow:hidden; margin-top:8px; }
+  .bar i { display:block; height:100%; width:0; background:var(--accent); }
+</style>
+</head>
+<body>
+  <h1>Mission music</h1>
+  <p class="note">One track per mission, as heard in game. Tap play.</p>
+  <div class="list" id="list"></div>
+  <div class="credits">Music: Kevin MacLeod (incompetech.com) — CC BY 4.0</div>
+<script>
+var TRACKS = [
+  ['MISSION 01', 'KILO OUTPOST', 'Impact Prelude', 'assets/music/mission1.mp3'],
+  ['MISSION 02', 'RADAR STATION', 'Volatile Reaction', 'assets/music/mission2.mp3'],
+  ['MISSION 03', 'THE VAULT', 'The Descent', 'assets/music/mission3.mp3'],
+  ['MISSION 04', 'HARBOR NIGHT', 'Five Armies', 'assets/music/mission4.mp3'],
+  ['MISSION 05', 'IRON BUNKER', 'Crypto', 'assets/music/mission5.mp3'],
+  ['MISSION 06', 'THE CITADEL', 'Hidden Agenda', 'assets/music/mission6.mp3'],
+];
+var list = document.getElementById('list');
+var current = null;
+TRACKS.forEach(function (spec) {
+  var num = spec[0], mission = spec[1], track = spec[2], src = spec[3];
+  var row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = '<span class="num">' + num + '</span><div class="meta"><div class="mission">' + mission +
+    '</div><div class="track">' + track + '</div><div class="bar"><i></i></div></div>';
+  var btn = document.createElement('button');
+  btn.textContent = 'PLAY';
+  var audio = new Audio(src);
+  audio.preload = 'metadata';
+  var bar = row.querySelector('.bar i');
+  audio.addEventListener('timeupdate', function () {
+    if (audio.duration) bar.style.width = (audio.currentTime / audio.duration * 100) + '%';
+  });
+  function stop() {
+    audio.pause();
+    audio.currentTime = 0;
+    btn.textContent = 'PLAY';
+    row.classList.remove('playing');
+    bar.style.width = '0%';
+  }
+  btn.addEventListener('click', function () {
+    if (current) current();
+    if (audio.paused) {
+      audio.play();
+      btn.textContent = 'PAUSE';
+      row.classList.add('playing');
+      current = stop;
+    } else {
+      stop();
+      current = null;
+    }
+  });
+  audio.addEventListener('ended', function () { stop(); current = null; });
+  row.appendChild(btn);
+  list.appendChild(row);
+});
+</script>
+</body>
+</html>
