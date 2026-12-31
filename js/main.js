@@ -259,8 +259,8 @@ function applyNetMode() {
   const online = netMode === 'online';
   const lanSeg = document.querySelector('#coopSwitch .seg[data-mode="lan"]');
   if (lanSeg) {
-    lanSeg.disabled = https;
     lanSeg.classList.toggle('off', https);
+    lanSeg.setAttribute('aria-disabled', https ? 'true' : 'false');
     lanSeg.title = https ? 'Same Wi-Fi needs the game served by the host machine' : '';
   }
   const isHost = coopMode === 'host';
@@ -503,7 +503,13 @@ document.addEventListener('click', (e) => {
   else if (action === 'join') openCoop('join');
   else if (action === 'coopConnect') coopConnect();
   else if (action === 'netMode') {
-    netMode = e.target.dataset.mode === 'online' ? 'online' : 'lan';
+    const wanted = e.target.dataset.mode === 'online' ? 'online' : 'lan';
+    if (wanted === 'lan' && location.protocol === 'https:') {
+      setCoopStatus('SAME WI-FI NEEDS THE GAME SERVED BY THE HOST PC — start-server, then http://192.168.x.x:12000');
+      return;
+    }
+    netMode = wanted;
+    setCoopStatus('');
     applyNetMode();
   }
   else if (action === 'copyShare') copyText(`http://${shareAddress()}/`);

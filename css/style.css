@@ -442,7 +442,7 @@ html.touch-ui.portrait #rotateHint{display:flex;}
 }
 .coopSwitch .seg:first-child{border-radius:3px 0 0 3px;}
 .coopSwitch .seg:last-child{border-radius:0 3px 3px 0;border-left:0;}
-.coopSwitch .seg.off,.seg:disabled{opacity:.35;cursor:not-allowed;}
+.coopSwitch .seg.off{opacity:.5;cursor:pointer;border-style:dashed;}
 .seg.on{color:#0a1410;background:var(--accent);border-color:var(--accent);}
 #coopCode{text-transform:uppercase;letter-spacing:.3em;}
 .coopAuto{
