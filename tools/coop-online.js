@@ -116,10 +116,34 @@ async function connect(page, name, code) {
       (await host.evaluate(() => window.__COOP__.roster.length)) === 2);
     await sleep(1200);
 
-    await host.evaluate(() => window.__COOP__.leave());
+    await host.bringToFront();
+    await host.keyboard.press('Escape');
+    await sleep(400);
+    await host.click('#btnLeaveCoop');
     await cli.waitForFunction(() => window.__GAME__.state === 'title', { timeout: 8000 }).catch(() => {});
     check('the client returns to the title when the host leaves',
       (await state(cli)).state === 'title');
+
+    // joining a room before the host exists should wait, not fail
+    const late = `Z${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+    await cli.bringToFront();
+    await sleep(300);
+    await cli.click('#coopSwitch [data-mode="online"]');
+    await cli.evaluate((c) => { document.getElementById('coopCode').value = c; }, late);
+    await cli.click('#coopGo');
+    await sleep(3000);
+    const waiting = await cli.evaluate(() => document.getElementById('coopStatus').textContent);
+    check('a client waits when the host is not there yet', /WAITING/.test(waiting), waiting);
+
+    await host.bringToFront();
+    await host.click('[data-action="host"]');
+    await sleep(250);
+    await host.click('#coopSwitch [data-mode="online"]');
+    await host.evaluate((c) => { document.getElementById('coopCode').value = c; }, late);
+    await host.click('#coopGo');
+    await sleep(6000);
+    check('the waiting client connects once the host arrives',
+      (await state(cli)).role === 'client', await cli.evaluate(() => window.__COOP__.role));
   } finally {
     for (const b of browsers) await b.close();
   }

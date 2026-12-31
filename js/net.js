@@ -63,13 +63,21 @@ export class Coop {
 
   wait(type, ms = 7000) {
     return new Promise((resolve, reject) => {
-      const t = setTimeout(() => {
-        delete this.waiters[type];
-        reject(new Error('TIMEOUT'));
-      }, ms);
-      this.waiters[type] = (msg) => {
+      const done = () => {
         clearTimeout(t);
         delete this.waiters[type];
+        delete this.waiters.error;
+      };
+      const t = setTimeout(() => {
+        done();
+        reject(new Error('TIMEOUT'));
+      }, ms);
+      this.waiters.error = (msg) => {
+        done();
+        reject(new Error(msg.msg || 'ERROR'));
+      };
+      this.waiters[type] = (msg) => {
+        done();
         resolve(msg);
       };
     });

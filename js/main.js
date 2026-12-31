@@ -32,6 +32,7 @@ const coop = new Coop(game, {
     show('coop');
   },
   onError: (code) => {
+    if (connecting) return;
     const msg = code === 'HOST_TAKEN' ? 'A SESSION IS ALREADY RUNNING HERE'
       : code === 'NO_HOST' ? 'NO SESSION ON THAT ADDRESS' : String(code);
     setCoopStatus(msg);
@@ -233,6 +234,8 @@ setInterval(() => {
 refreshNetInfo();
 
 let netMode = location.protocol === 'https:' ? 'online' : 'lan';
+let connecting = false;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -307,6 +310,7 @@ async function coopConnect() {
   try { localStorage.setItem('sv-coop-name', name); } catch (e) { /* private mode */ }
   const btn = document.getElementById('coopGo');
   btn.disabled = true;
+  connecting = true;
   setCoopStatus('CONNECTING…');
   try {
     if (coopMode === 'host') {
@@ -324,19 +328,52 @@ async function coopConnect() {
       show('title');
       renderCards();
     } else {
-      await coop.join(name, addr, opts);
+      // a host may still be typing the code: keep trying for a while
+      const deadline = Date.now() + 20000;
+      for (;;) {
+        try {
+          await coop.join(name, addr, opts);
+          break;
+        } catch (err) {
+          const code = String(err && err.message);
+          coop.leave();
+          if (online && code === 'NO_HOST' && Date.now() < deadline) {
+            setCoopStatus(`WAITING FOR THE HOST IN ${room}…`);
+            await sleep(1500);
+            continue;
+          }
+          throw err;
+        }
+      }
       renderCoopBar(coop.roster, 'client');
       show('title');
       renderCards();
     }
   } catch (err) {
-    const code = String(err && err.message);
-    setCoopStatus(code === 'UNREACHABLE' ? 'CANNOT REACH THAT ADDRESS'
-      : code === 'TIMEOUT' ? 'NO ANSWER — IS THE SERVER RUNNING?'
-        : code === 'BAD_ADDRESS' ? 'CHECK THE ADDRESS' : `FAILED: ${code}`);
+    coop.leave();
+    setCoopStatus(connectError(String(err && err.message), online, room, addr));
   } finally {
+    connecting = false;
     btn.disabled = false;
   }
+}
+
+function connectError(code, online, room, addr) {
+  if (code === 'HOST_TAKEN') return `ROOM ${room} ALREADY HAS A HOST — PICK ANOTHER CODE`;
+  if (code === 'NO_HOST') return `NO HOST IN ROOM ${room} — CHECK THE CODE WITH THE HOST`;
+  if (online) {
+    if (code === 'UNREACHABLE') return 'RELAY UNREACHABLE — CHECK THE INTERNET';
+    if (code === 'TIMEOUT') return 'NO ANSWER FROM THE RELAY — TRY AGAIN';
+    return `FAILED: ${code}`;
+  }
+  if (code === 'TIMEOUT') return 'NO ANSWER — IS THE SERVER RUNNING ON THE HOST MACHINE? FIREWALL?';
+  if (code === 'UNREACHABLE') {
+    return /^(localhost|127\.|\[::1\])/i.test(addr)
+      ? 'USE THE HOST IP, NOT LOCALHOST'
+      : 'CANNOT REACH THAT ADDRESS — SAME WI-FI? FIREWALL?';
+  }
+  if (code === 'BAD_ADDRESS') return 'CHECK THE ADDRESS';
+  return `FAILED: ${code}`;
 }
 
 function syncLeaveButton() {
