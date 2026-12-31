@@ -289,6 +289,7 @@ canvas#game,#touchUI{touch-action:none;}
   #screenCoop .coopForm{gap:6px;}
   #screenCoop .field{gap:3px;}
   #screenCoop .field input{padding:7px 10px;font-size:11px;}
+  #screenCoop .coopWarn{font-size:9px;max-width:min(400px,84vw);}
   #screenCoop .coopStatus{font-size:9px;min-height:12px;margin-top:4px;}
   #screenCoop .btnrow{margin-top:8px;}
   #screenCoop .btn{padding:8px 16px;font-size:10.5px;}
@@ -441,7 +442,8 @@ html.touch-ui.portrait #rotateHint{display:flex;}
 }
 .coopSwitch .seg:first-child{border-radius:3px 0 0 3px;}
 .coopSwitch .seg:last-child{border-radius:0 3px 3px 0;border-left:0;}
-.coopSwitch .seg.on{color:#0a1410;background:var(--accent);border-color:var(--accent);}
+.coopSwitch .seg.off,.seg:disabled{opacity:.35;cursor:not-allowed;}
+.seg.on{color:#0a1410;background:var(--accent);border-color:var(--accent);}
 #coopCode{text-transform:uppercase;letter-spacing:.3em;}
 .coopAuto{
   display:flex;align-items:center;gap:8px;justify-content:center;
@@ -472,6 +474,10 @@ html.touch-ui.portrait #rotateHint{display:flex;}
   padding:9px 11px;outline:none;width:100%;
 }
 .field input:focus{border-color:rgba(120,220,255,.7);box-shadow:0 0 0 2px rgba(120,220,255,.12);}
+.coopWarn{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;line-height:1.55;
+  color:#ffb454;max-width:min(430px,86vw);
+}
 .coopStatus{
   min-height:16px;margin:14px 0 4px;text-align:center;
   font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--amber);

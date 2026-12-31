@@ -239,7 +239,7 @@ setInterval(() => {
 refreshNetInfo();
 
 // bumped with every release so a stale copy is easy to spot in the footer
-const BUILD = '2026-12-31b';
+const BUILD = '2026-12-31c';
 let netMode = location.protocol === 'https:' ? 'online' : 'lan';
 let connecting = false;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -253,7 +253,16 @@ function randomCode() {
 }
 
 function applyNetMode() {
+  const https = location.protocol === 'https:';
+  // a secure page cannot open a socket to the local network: no point offering it
+  if (https) netMode = 'online';
   const online = netMode === 'online';
+  const lanSeg = document.querySelector('#coopSwitch .seg[data-mode="lan"]');
+  if (lanSeg) {
+    lanSeg.disabled = https;
+    lanSeg.classList.toggle('off', https);
+    lanSeg.title = https ? 'Same Wi-Fi needs the game served by the host machine' : '';
+  }
   const isHost = coopMode === 'host';
   document.querySelectorAll('#coopSwitch .seg').forEach((b) => {
     b.classList.toggle('on', b.dataset.mode === netMode);
@@ -266,18 +275,15 @@ function applyNetMode() {
   const code = document.getElementById('coopCode');
   if (online && !code.value) code.value = randomCode();
   document.getElementById('coopGo').classList.remove('hidden');
-  const https = location.protocol === 'https:';
   document.getElementById('coopHint').textContent = online
     ? (isHost
       ? 'A room code is ready: share the page link and the code, up to 4 agents can join.'
       : 'Type the room code the host gave you, then CONNECT.')
-    : (https
-      ? 'Same Wi-Fi play needs the game served by the host machine. On this page use ONLINE.'
-      : (isHost
-        ? 'This machine hosts the run: share the address below, everyone joins from the same Wi-Fi.'
-        : (coop.infoCache && coop.infoCache.host && coop.infoCache.self !== true
-          ? 'A session is live on this machine — the address is already filled in.'
-          : 'Type the address the host gave you (the IP alone is enough), on the same Wi-Fi.')));
+    : (isHost
+      ? 'This machine hosts the run: share the address below, everyone joins from the same Wi-Fi.'
+      : (coop.infoCache && coop.infoCache.host && coop.infoCache.self !== true
+        ? 'A session is live on this machine — the address is already filled in.'
+        : 'Type the address the host gave you (the IP alone is enough), on the same Wi-Fi.'));
 }
 
 function detectedAddr() {
@@ -286,13 +292,38 @@ function detectedAddr() {
   return location.host;
 }
 
+function shareAddress() {
+  return localStorage.getItem('sv-coop-share') || detectedAddr();
+}
+
+function isLoopback(addr) {
+  return /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/i.test(String(addr || ''));
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    game.toast('COPIED', 1200);
+  } catch (e) {
+    game.toast('COPY FAILED — SELECT IT BY HAND', 2000);
+  }
+}
+
 function openCoop(mode) {
   coopMode = mode;
   setCoopStatus('');
   document.getElementById('coopTitle').textContent = mode === 'host' ? 'HOST A SESSION' : 'JOIN A SESSION';
   const manual = document.getElementById('coopShareAddr');
   const stored = localStorage.getItem('sv-coop-share') || '';
-  document.getElementById('coopShareAutoVal').textContent = detectedAddr();
+  document.getElementById('coopShareAutoVal').textContent = shareAddress();
+  const warn = document.getElementById('coopShareWarn');
+  if (warn) {
+    const bad = !coop.room && isLoopback(shareAddress());
+    warn.classList.toggle('hidden', !bad);
+    warn.textContent = bad
+      ? 'That address only works on this computer. Start the game with start-server and share the address it prints.'
+      : '';
+  }
   if (mode === 'host' && stored && !manual.value) manual.value = stored;
   applyNetMode();
   const addr = document.getElementById('coopAddr');
@@ -475,6 +506,7 @@ document.addEventListener('click', (e) => {
     netMode = e.target.dataset.mode === 'online' ? 'online' : 'lan';
     applyNetMode();
   }
+  else if (action === 'copyShare') copyText(`http://${shareAddress()}/`);
   else if (action === 'editShare') {
     document.getElementById('coopShareAuto').classList.add('hidden');
     const row = document.getElementById('coopShareRow');
