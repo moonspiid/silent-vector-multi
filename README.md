@@ -4,6 +4,10 @@
   <img src="media/title-mobile.png" alt="Écran titre de Silent Vector" width="560">
 </p>
 
+<p align="center">
+  <img src="media/coop-lan.png" alt="Salon multi avec l'adresse à partager" width="560">
+</p>
+
 Le même jeu d'infiltration, mais **à plusieurs, sur le même Wi-Fi** : 2 à 4
 agents, un seul écran de jeu, pas de compte, rien à installer, rien qui passe
 par internet.
@@ -37,6 +41,10 @@ Tous les appareils doivent être sur le même Wi-Fi. Aucun réglage de box, aucu
 compte, aucune donnée envoyée ailleurs.
 
 ## Ce qui change à plusieurs
+
+<p align="center">
+  <img src="media/coop-mission.png" alt="Deux agents dans la même mission" width="560">
+</p>
 
 - La carte garde la même taille (52 × 36) : ce n'est pas une grande carte, mais
   plus d'agents dedans.

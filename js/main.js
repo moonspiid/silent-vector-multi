@@ -173,7 +173,9 @@ function renderCoopBar(roster, role) {
   const list = roster && roster.length ? roster : [];
   const share = document.getElementById('coopShare');
   if (share) {
-    share.textContent = coop.ip ? `http://${coop.ip}:${coop.port}/` : location.host;
+    share.textContent = location.protocol === 'https:'
+      ? `wss://${location.host}`
+      : (coop.ip ? `http://${coop.ip}:${coop.port}/` : location.host);
   }
   const box = document.getElementById('coopPlayers');
   if (box) {

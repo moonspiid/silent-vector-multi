@@ -6,7 +6,8 @@ export const MAX_PLAYERS = 4;
 function wsUrl(addr) {
   let a = String(addr || '').trim();
   if (!a) return null;
-  if (!/^wss?:\/\//i.test(a)) a = `ws://${a}`;
+  // on an https page a plain ws:// socket is blocked: default to wss://
+  if (!/^wss?:\/\//i.test(a)) a = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${a}`;
   a = a.replace(/^http:\/\//i, 'ws://').replace(/^https:\/\//i, 'wss://');
   const m = a.match(/^(wss?:\/\/[^/]+)(.*)$/i);
   if (!m) return null;
