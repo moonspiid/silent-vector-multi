@@ -6,6 +6,7 @@ const puppeteer = require('puppeteer-core');
 
 const URL = process.env.COOP_URL || 'http://127.0.0.1:12021/';
 const ADDR = URL.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+const PAGE_HOST = ADDR;
 
 const results = [];
 function check(name, ok, detail = '') {
@@ -56,6 +57,17 @@ async function host(page, name) {
   await sleep(700);
 }
 
+async function joinAuto(page, name) {
+  await focus(page);
+  await page.click('[data-action="join"]');
+  await sleep(200);
+  const prefill = await page.evaluate(() => document.getElementById('coopAddr').value);
+  await page.evaluate((n) => { document.getElementById('coopName').value = n; }, name);
+  await page.click('#coopGo');
+  await sleep(700);
+  return prefill;
+}
+
 async function join(page, name, addr) {
   await focus(page);
   await page.click('[data-action="join"]');
@@ -104,7 +116,11 @@ const browsers = [];
     check('host shows a shareable address', /^http:\/\/[\d.]+:\d+\/$/.test(shareText), shareText);
 
     console.log('joining…');
-    await join(c1, 'KILO', ADDR);
+    await sleep(3400);
+    const live = await c1.evaluate(() => document.querySelector('.coopButtons [data-action="join"]').textContent);
+    check('a client spots the live session on the title', live === 'JOIN LIVE SESSION', live);
+    const prefill = await joinAuto(c1, 'KILO');
+    check('the address fills itself in', prefill === PAGE_HOST, prefill);
     await join(c2, 'ECHO', ADDR);
     console.log('joined');
     await sleep(600);

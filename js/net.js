@@ -31,6 +31,7 @@ export class Coop {
     this.ws = null;
     this.role = null;
     this.shareAddr = '';
+    this.infoCache = null;
     this.myId = 0;
     this.name = 'AGENT';
     this.roster = [];
@@ -81,6 +82,17 @@ export class Coop {
       ws.onopen = () => { clearTimeout(t); resolve(); };
       ws.onerror = () => { clearTimeout(t); reject(new Error('UNREACHABLE')); };
     });
+  }
+
+  // What this machine's LAN server says about itself (ip, port, live session).
+  async info() {
+    try {
+      const res = await fetch('/net/info', { cache: 'no-store' });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) {
+      return null;
+    }
   }
 
   async host(name) {

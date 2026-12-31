@@ -217,7 +217,12 @@
     <div class="coopForm">
       <label class="field"><span>CALLSIGN</span><input id="coopName" maxlength="14" autocomplete="off" value="VECTOR"></label>
       <label class="field" id="coopAddrRow"><span>HOST ADDRESS</span><input id="coopAddr" maxlength="64" autocomplete="off" placeholder="192.168.1.20:12000"></label>
-      <label class="field hidden" id="coopShareRow"><span>ADDRESS TO SHARE (OPTIONAL)</span><input id="coopShareAddr" maxlength="64" autocomplete="off" placeholder="auto-detected — type one to override"></label>
+      <div class="coopAuto hidden" id="coopShareAuto">
+        <span class="coopLabel">ADDRESS TO SHARE</span>
+        <b id="coopShareAutoVal">—</b>
+        <button class="linkBtn" data-action="editShare">CHANGE</button>
+      </div>
+      <label class="field hidden" id="coopShareRow"><span>YOUR OWN ADDRESS</span><input id="coopShareAddr" maxlength="64" autocomplete="off" placeholder="192.168.1.20:12000"></label>
     </div>
     <div class="coopStatus" id="coopStatus"></div>
     <div class="btnrow">

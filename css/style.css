@@ -389,6 +389,18 @@ html.touch-ui.portrait #rotateHint{display:flex;}
 #coopShare{font-size:11px;color:#b9ecff;letter-spacing:.02em;user-select:all;cursor:pointer;}
 #coopShare:hover{color:#eaf9ff;text-decoration:underline dotted;}
 .coopPlayers{display:flex;flex-wrap:wrap;gap:5px;}
+.coopButtons .btn.live{border-color:var(--accent-dim);color:#bff8d0;box-shadow:0 0 0 1px rgba(125,255,178,.18) inset;}
+.coopAuto{
+  display:flex;align-items:center;gap:8px;justify-content:center;
+  font-family:var(--mono);font-size:11px;color:#b9ecff;
+}
+.coopAuto b{letter-spacing:.02em;color:#d9f6ff;}
+.linkBtn{
+  background:none;border:0;padding:0;cursor:pointer;font-family:var(--mono);
+  font-size:9px;letter-spacing:.14em;color:rgba(150,210,235,.75);
+  text-decoration:underline dotted;
+}
+.linkBtn:hover{color:#eaf9ff;}
 .coopPlayer{
   font-size:9px;letter-spacing:.08em;padding:2px 6px;border-radius:3px;
   border:1px solid rgba(120,220,255,.26);background:rgba(120,220,255,.08);color:#d5f4ff;

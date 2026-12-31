@@ -211,31 +211,58 @@ function cleanShareAddr(raw) {
   return a;
 }
 
+async function refreshNetInfo() {
+  const info = await coop.info();
+  if (!info) return;
+  coop.infoCache = info;
+  const live = !!info.host && coop.role !== 'host';
+  const btn = document.querySelector('.coopButtons [data-action="join"]');
+  if (btn) {
+    btn.textContent = live ? 'JOIN LIVE SESSION' : 'JOIN CO-OP';
+    btn.classList.toggle('live', live);
+  }
+}
+
+setInterval(() => {
+  if (game.state === 'title' && !coop.role && !document.hidden) refreshNetInfo();
+}, 3000);
+refreshNetInfo();
+
+function detectedAddr() {
+  const info = coop.infoCache;
+  if (info && info.ip) return `${info.ip}:${info.port || location.port || 12000}`;
+  return location.host;
+}
+
 function openCoop(mode) {
   coopMode = mode;
   setCoopStatus('');
   document.getElementById('coopTitle').textContent = mode === 'host' ? 'HOST A SESSION' : 'JOIN A SESSION';
   document.getElementById('coopAddrRow').classList.toggle('hidden', mode === 'host');
-  document.getElementById('coopShareRow').classList.toggle('hidden', mode !== 'host');
-  document.getElementById('coopHint').textContent = mode === 'host'
-    ? 'Start the LAN server on this device, then share the address it prints. Type your own address below if the detected one is wrong.'
-    : 'Type the address the host gave you (IP alone is enough), on the same Wi-Fi.';
+  const isHost = mode === 'host';
+  const manual = document.getElementById('coopShareAddr');
+  const stored = localStorage.getItem('sv-coop-share') || '';
+  document.getElementById('coopShareAuto').classList.toggle('hidden', !isHost || !!stored);
+  document.getElementById('coopShareRow').classList.toggle('hidden', !isHost || !stored);
+  document.getElementById('coopShareAutoVal').textContent = detectedAddr();
+  if (isHost && stored && !manual.value) manual.value = stored;
+  document.getElementById('coopHint').textContent = isHost
+    ? 'This machine hosts the run: share the address below, everyone joins from the same Wi-Fi.'
+    : (coop.infoCache && coop.infoCache.host && coop.infoCache.self !== true
+      ? 'A session is live on this machine — the address is already filled in.'
+      : 'Type the address the host gave you (the IP alone is enough), on the same Wi-Fi.');
   const addr = document.getElementById('coopAddr');
-  if (mode === 'join' && !addr.value && /^\d+\.\d+\.\d+\.\d+/.test(location.host)) {
-    addr.value = location.host;
-  }
+  if (mode === 'join' && !addr.value) addr.value = location.host;
   const name = document.getElementById('coopName');
-  if (!name.value) name.value = game.touch ? 'AGENT' : 'VECTOR';
-  if (mode === 'host') {
-    const manual = document.getElementById('coopShareAddr');
-    if (!manual.value) manual.value = localStorage.getItem('sv-coop-share') || '';
-  }
+  if (!name.value) name.value = localStorage.getItem('sv-coop-name') || (game.touch ? 'AGENT' : 'VECTOR');
   show('coop');
 }
 
 async function coopConnect() {
   const name = (document.getElementById('coopName').value || 'AGENT').slice(0, 14);
-  const addr = document.getElementById('coopAddr').value.trim();
+  const typed = document.getElementById('coopAddr').value.trim();
+  const addr = typed || location.host;
+  try { localStorage.setItem('sv-coop-name', name); } catch (e) { /* private mode */ }
   const btn = document.getElementById('coopGo');
   btn.disabled = true;
   setCoopStatus('CONNECTING…');
@@ -341,6 +368,12 @@ document.addEventListener('click', (e) => {
   else if (action === 'host') openCoop('host');
   else if (action === 'join') openCoop('join');
   else if (action === 'coopConnect') coopConnect();
+  else if (action === 'editShare') {
+    document.getElementById('coopShareAuto').classList.add('hidden');
+    const row = document.getElementById('coopShareRow');
+    row.classList.remove('hidden');
+    document.getElementById('coopShareAddr').focus();
+  }
   else if (action === 'coopLeave') leaveCoop();
   else if (action === 'help') show('help');
   else if (action === 'backToTitle') toTitle();

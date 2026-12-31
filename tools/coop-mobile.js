@@ -58,6 +58,8 @@ const state = (page) => page.evaluate(() => {
 
     await host.tap('[data-action="host"]');
     await sleep(250);
+    await host.evaluate(() => document.querySelector('[data-action="editShare"]').click());
+    await sleep(200);
     await host.type('#coopShareAddr', '10.1.2.3:9999');
     await host.tap('#coopGo');
     await sleep(900);
