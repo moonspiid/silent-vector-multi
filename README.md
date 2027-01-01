@@ -119,6 +119,14 @@ to switch:
   time.
 - No pause: the run continues for everyone. `Esc` opens the tactical map; the
   pause button only shows a message.
+- The tactical map (`T`) names every agent, and a red cross marks the spot
+  where an agent went down, on the map, on the minimap and on the edge of the
+  screen with the callsign and the distance.
+
+<p align="center">
+  <img src="media/coop-fall-map.png" alt="Tactical map: a red cross with the callsign where the ally fell" width="48%">
+  <img src="media/coop-fall-edge.png" alt="The fallen ally stays on the edge of the screen with its callsign and the distance" width="48%">
+</p>
 
 ## Do the players meet in the mission?
 
@@ -197,6 +205,11 @@ Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
   host computes them.
 - The canvas is capped at 1.5x pixel density under 760 px wide and 2x above,
   so a 3x phone does not rasterise three million pixels per frame.
+- The world is simulated at 60 Hz, but the screen is drawn at the display
+  rate: on a 120 or 144 Hz screen the renderer draws between the last two
+  steps, so motion is smooth on every frame instead of repeating twice.
+  `tools/hz-check.js` drives a 120 Hz clock and gets 240 distinct positions
+  for 120 steps.
 
 ## Is it heavy?
 
@@ -231,6 +244,8 @@ python3 tools/net-server.py 12021 &
 COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop.js         # 26 checks
 COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop-mobile.js  # 9 checks, two phones
 COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop-meet.js   # do both players see each other
+COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop-fall.js   # a fallen ally stays on the map
+GAME_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/hz-check.js    # 120 Hz interpolation
 NODE_PATH=./node_modules node tools/perf-check.js                                    # frame rate and traffic
 ```
 

@@ -295,7 +295,36 @@ export class Renderer {
     this.miniCache = buildMinimapCanvas(game.world);
   }
 
-  render(game) {
+  render(game, alpha = 1) {
+    const ctx = this.ctx;
+    const { viewW, viewH, dpr } = this;
+    // Entities are stepped at 60 Hz. On a faster screen we draw them between
+    // the last two steps, then put the real positions back before the next one.
+    const moved = [];
+    const blend = (e, hasAngle) => {
+      if (e.x0 === undefined) return;
+      moved.push([e, e.x, e.y, hasAngle ? e.angle : null]);
+      e.x = e.x0 + (e.x - e.x0) * alpha;
+      e.y = e.y0 + (e.y - e.y0) * alpha;
+      if (hasAngle) e.angle = e.a0 + (e.angle - e.a0) * alpha;
+    };
+    if (alpha < 1) {
+      for (const p of game.players || []) blend(p, true);
+      for (const gd of game.guards || []) blend(gd, true);
+      if (game.cam) blend(game.cam, false);
+    }
+    try {
+      this.paint(game);
+    } finally {
+      for (const [e, x, y, a] of moved) {
+        e.x = x;
+        e.y = y;
+        if (a !== null) e.angle = a;
+      }
+    }
+  }
+
+  paint(game) {
     const ctx = this.ctx;
     const { viewW, viewH, dpr } = this;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1069,6 +1098,11 @@ export class Renderer {
     const targets = [];
     for (const o of game.objectives) if (!o.done) targets.push({ x: o.x, y: o.y, color: '255,190,92', label: 'OBJECTIVE' });
     if (game.extractionActive) targets.push({ x: game.extraction.x + game.extraction.w / 2, y: game.extraction.y + game.extraction.h / 2, color: '120,255,185', label: 'EXTRACTION' });
+    // a fallen ally stays on the edge of the screen, so the others can reach the body
+    for (const mate of game.players || []) {
+      if (mate === game.player || !mate.dead) continue;
+      targets.push({ x: mate.x, y: mate.y, color: '255,110,110', label: mate.name || 'AGENT', fall: true });
+    }
 
     ctx.save();
     for (const t of targets) {
@@ -1086,18 +1120,27 @@ export class Renderer {
       ctx.translate(ex, ey);
       ctx.rotate(a);
       ctx.fillStyle = `rgba(${t.color},0.9)`;
-      ctx.beginPath();
-      ctx.moveTo(9, 0);
-      ctx.lineTo(-4, -6);
-      ctx.lineTo(-4, 6);
-      ctx.closePath();
-      ctx.fill();
+      if (t.fall) {
+        ctx.strokeStyle = 'rgba(255,110,110,0.95)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-4, -4); ctx.lineTo(4, 4);
+        ctx.moveTo(4, -4); ctx.lineTo(-4, 4);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(9, 0);
+        ctx.lineTo(-4, -6);
+        ctx.lineTo(-4, 6);
+        ctx.closePath();
+        ctx.fill();
+      }
       ctx.restore();
       const meters = Math.round(dist(p.x, p.y, t.x, t.y) / TS * 2);
       ctx.fillStyle = `rgba(${t.color},0.8)`;
       ctx.font = '600 10px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`${meters} m`, ex, ey + 20);
+      ctx.fillText(t.fall ? `${t.label} ✝ ${meters} m` : `${meters} m`, ex, ey + 20);
     }
     ctx.restore();
   }
@@ -1316,6 +1359,31 @@ export class Renderer {
     };
   }
 
+  // Where an ally went down: a red cross, kept for the rest of the mission so
+  // the others can walk back to the spot.
+  drawFallMarker(ctx, x, y, dot, name, withName) {
+    const r = Math.max(4, dot * 1.9);
+    ctx.save();
+    ctx.strokeStyle = '#ff5a5a';
+    ctx.shadowColor = 'rgba(255,60,60,0.9)';
+    ctx.shadowBlur = dot * 2.5;
+    ctx.lineWidth = Math.max(1.5, dot * 0.55);
+    ctx.beginPath();
+    ctx.moveTo(x - r, y - r);
+    ctx.lineTo(x + r, y + r);
+    ctx.moveTo(x + r, y - r);
+    ctx.lineTo(x - r, y + r);
+    ctx.stroke();
+    ctx.restore();
+    if (withName) {
+      ctx.fillStyle = 'rgba(255,150,150,0.9)';
+      ctx.font = '600 10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(`${name || 'AGENT'} ✝`, x, y + r + 3);
+    }
+  }
+
   drawMapMarkers(ctx, game, map, opts) {
     const { s } = map;
     for (const o of game.objectives) {
@@ -1362,7 +1430,11 @@ export class Renderer {
     }
 
     for (const mate of game.players || []) {
-      if (mate === game.player || mate.dead) continue;
+      if (mate === game.player) continue;
+      if (mate.dead) {
+        this.drawFallMarker(ctx, map.x(mate.x), map.y(mate.y), opts.dot, mate.name, !!opts.labels);
+        continue;
+      }
       ctx.save();
       ctx.translate(map.x(mate.x), map.y(mate.y));
       ctx.rotate(mate.angle);
@@ -1377,6 +1449,13 @@ export class Renderer {
       ctx.closePath();
       ctx.fill();
       ctx.restore();
+      if (opts.labels) {
+        ctx.fillStyle = 'rgba(190,235,255,0.85)';
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(mate.name || 'AGENT', map.x(mate.x), map.y(mate.y) + opts.dot * 3);
+      }
     }
 
     const p = game.player;
@@ -1411,7 +1490,7 @@ export class Renderer {
     ctx.strokeStyle = 'rgba(125,255,178,0.16)';
     ctx.lineWidth = 1;
     ctx.strokeRect(map.ox + 0.5, map.oy + 0.5, map.mw - 1, map.mh - 1);
-    this.drawMapMarkers(ctx, game, map, { dot: 3, line: 1.5, all: false });
+    this.drawMapMarkers(ctx, game, map, { dot: 3, line: 1.5, all: false, labels: false });
 
     ctx.fillStyle = 'rgba(255,190,92,0.8)';
     ctx.font = '600 12px ui-monospace, monospace';
@@ -1462,7 +1541,7 @@ export class Renderer {
     ctx.lineWidth = 1;
     ctx.strokeRect(map.ox + 0.5, map.oy + 0.5, map.mw - 1, map.mh - 1);
 
-    this.drawMapMarkers(ctx, game, map, { dot: Math.max(4, W / 170), line: 2, all: true });
+    this.drawMapMarkers(ctx, game, map, { dot: Math.max(4, W / 170), line: 2, all: true, labels: true });
 
     ctx.fillStyle = 'rgba(255,190,92,0.8)';
     ctx.font = '600 13px ui-monospace, monospace';

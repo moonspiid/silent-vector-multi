@@ -383,12 +383,29 @@ export class Game {
       }
     }
     // Menus blur the frozen canvas, so there is nothing to redraw while paused.
-    if (this.world && (this.state === 'playing' || this.overview)) this.renderer.render(this);
+    if (this.world && (this.state === 'playing' || this.overview)) {
+      // a 120 Hz screen gets two draws per 60 Hz step: draw between them
+      const alpha = this.mode === 'client' ? 1 : clamp(this.acc / STEP, 0, 1);
+      this.renderer.render(this, alpha);
+    }
   }
 
   step(dt) {
     this.time += dt;
     this.stats.time += dt;
+
+    for (const p of this.players) {
+      p.x0 = p.x;
+      p.y0 = p.y;
+      p.a0 = p.angle;
+    }
+    for (const gd of this.guards) {
+      gd.x0 = gd.x;
+      gd.y0 = gd.y;
+      gd.a0 = gd.angle;
+    }
+    this.cam.x0 = this.cam.x;
+    this.cam.y0 = this.cam.y;
 
     const localInput = this.readLocalInput();
     for (const p of this.players) {
