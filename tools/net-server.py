@@ -150,6 +150,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path.split('?')[0] == '/ws':
             self.do_ws()
             return
+        # dotfiles (.git, .secrets) must never leave the machine
+        if any(part.startswith('.') for part in self.path.split('?')[0].split('/')):
+            self.send_error(404, 'Not Found')
+            return
         super().do_GET()
 
     def do_ws(self):

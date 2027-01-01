@@ -242,7 +242,7 @@ setInterval(() => {
 refreshNetInfo();
 
 // bumped with every release so a stale copy is easy to spot in the footer
-const BUILD = '2026-12-31c';
+const BUILD = '2026-12-31d';
 // the page decides how players connect: a secure page cannot reach the local
 // network, so it always uses the relay; a page served by the host machine talks
 // to that machine directly

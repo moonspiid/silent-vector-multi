@@ -230,6 +230,39 @@ left on a slower machine. Measured with software rendering in a headless
 browser: a real GPU phone does better, and the numbers above are the pessimistic
 case.
 
+## The same game as an app
+
+One web build, two thin shells, nothing rewritten. `android/` wraps the pages in
+a WebView, `pc/` wraps them in Electron; both load the same `index.html` with
+`?online=1`, so HOST CO-OP and JOIN CO-OP use the public relay exactly like the
+web version. The relay carries game data only, there is no voice chat and
+nothing is installed alongside.
+
+`tools/build-apps.sh` produces the three packages in `dist/`:
+
+```
+SilentVector-Android-v2.0.apk       9.5 MB   minSdk 24, targetSdk 34, INTERNET + ACCESS_NETWORK_STATE
+SilentVector-Linux-x64.tar.gz       111 MB   Electron 33, no install needed, run "Silent Vector"
+SilentVector-Windows-x64.zip        120 MB   Electron 33, run "Silent Vector.exe"
+```
+
+Android build notes: no Gradle. `android/build.sh` runs `aapt2 → javac → d8 →
+zip → zipalign → apksigner` and needs JDK 17 plus the SDK 34 build tools. The
+WebView serves the bundled assets through `shouldInterceptRequest`, so the
+pages load from `https://appassets.androidplatform.net` and keep a secure
+origin. `android/sync-assets.sh` copies `index.html`, `css/`, `js/` and
+`assets/` into `android/assets`.
+
+The APK is signed with a 4096-bit RSA key, certificate `CN=moonspiid`, alias
+`silent-vector`, valid until 2054. The keystore and its password file stay
+outside the repository; the build reads them from `SV_KEYSTORE` and
+`SV_PASSFILE` (default `/workspace/sv-secrets/`). Never commit them.
+
+Desktop build notes: `pc/main.js` starts a loopback HTTP server for the assets
+(`file://` blocks ES modules) and opens a 1280x720 window. `pc/set-win-icon.js`
+stamps the icon and the version strings into the Windows exe with `resedit`,
+so no Wine is needed on Linux.
+
 ## Verification scripts
 
 End-to-end checks drive Chromium through `puppeteer-core`.

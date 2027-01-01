@@ -1,0 +1,18 @@
+{
+  "name": "silent-vector",
+  "productName": "Silent Vector",
+  "version": "2.0.0",
+  "description": "Solo and co-op stealth missions in the browser engine",
+  "main": "main.js",
+  "author": "moonspiid",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^33.2.0",
+    "resedit": "^3.1.1"
+  }
+}
