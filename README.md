@@ -6,6 +6,11 @@
 </p>
 
 <p align="center">
+  <b><a href="https://github.com/moonspiid/silent-vector-multi/releases/tag/v2.0">⬇ DOWNLOAD v2.0</a></b><br>
+  <sub>Android APK · Windows zip · Linux tar.gz</sub>
+</p>
+
+<p align="center">
   <img src="media/title-v2.png" alt="Silent Vector title screen with the co-op entries on the button row" width="720">
 </p>
 
@@ -238,7 +243,8 @@ a WebView, `pc/` wraps them in Electron; both load the same `index.html` with
 web version. The relay carries game data only, there is no voice chat and
 nothing is installed alongside.
 
-`tools/build-apps.sh` produces the three packages in `dist/`:
+`tools/build-apps.sh` produces the three packages, and they are attached to the
+[v2.0 release](https://github.com/moonspiid/silent-vector-multi/releases/tag/v2.0):
 
 ```
 SilentVector-Android-v2.0.apk       9.5 MB   minSdk 24, targetSdk 34, INTERNET + ACCESS_NETWORK_STATE
