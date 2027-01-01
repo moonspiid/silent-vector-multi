@@ -253,7 +253,8 @@ export class Renderer {
 
   resize() {
     const w = window.innerWidth, h = window.innerHeight;
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    // a 3x phone would rasterise 3 million pixels a frame for no visible gain
+    this.dpr = Math.min(w < 760 ? 1.5 : 2, window.devicePixelRatio || 1);
     this.viewW = w;
     this.viewH = h;
     this.zoom = w < 760 ? 0.78 : 1;
