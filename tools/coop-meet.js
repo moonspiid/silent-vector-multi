@@ -64,7 +64,15 @@ async function connect(host, cli) {
   const host = await open(hostBrowser);
   const cli = await open(cliBrowser);
 
-  await connect(host, cli);
+  const ticket = await connect(host, cli);
+  const snap = async (page) => page.evaluate(() => ({
+    role: window.__COOP__.role, myId: window.__COOP__.myId, room: window.__COOP__.room,
+    roster: window.__COOP__.roster.map((r) => `${r.id}:${r.name}`).join(','),
+    ws: window.__COOP__.ws ? window.__COOP__.ws.readyState : -1,
+  }));
+  console.log(`ticket ${ticket}`);
+  console.log(`host ${JSON.stringify(await snap(host))}`);
+  console.log(`cli  ${JSON.stringify(await snap(cli))}`);
   check('both machines are in the session',
     (await host.evaluate(() => window.__COOP__.roster.length)) === 2);
 

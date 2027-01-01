@@ -117,6 +117,10 @@ const row = (label, m) => console.log(
   await host.bringToFront();
   await host.click('[data-action="host"]');
   await host.waitForFunction(() => !document.getElementById('screenCoop').classList.contains('hidden'), visible);
+  if (ONLINE) {
+    await host.waitForFunction(() => document.getElementById('coopCode').value.length >= 4,
+      { timeout: 10000, polling: 100 });
+  }
   const ticket = await host.evaluate((online) => (online
     ? document.getElementById('coopCode').value
     : document.getElementById('coopShareAutoVal').textContent), ONLINE);

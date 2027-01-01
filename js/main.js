@@ -333,8 +333,12 @@ async function coopConnect() {
   const typed = document.getElementById('coopAddr').value.trim();
   const addr = typed || location.host;
   const online = isOnline();
-  const room = (document.getElementById('coopCode').value || '')
+  let room = (document.getElementById('coopCode').value || '')
     .toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (online && room.length < 4 && coopMode === 'host') {
+    room = randomCode();
+    document.getElementById('coopCode').value = room;
+  }
   if (online && room.length < 4) {
     setCoopStatus('TYPE A 4 CHARACTER CODE');
     return;
