@@ -190,10 +190,30 @@ Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
 - `tools/net-server.py` (Python standard library only, no dependency) serves
   the files and relays messages over a WebSocket at `/ws`.
 - The host's browser runs the simulation and sends 20 snapshots per second
-  (about 0.5 to 1 KB each, ~20 KB/s per client); clients send their input 30
-  times per second and interpolate the rendering.
+  (about 600 bytes each, 12 KB/s per client); clients send their input 30
+  times per second (4.6 KB/s) and interpolate the rendering. Four players
+  therefore cost the host about 35 KB/s up.
 - Guard behaviour, vision cones and pathfinding stay server-free: only the
   host computes them.
+- The canvas is capped at 1.5x pixel density under 760 px wide and 2x above,
+  so a 3x phone does not rasterise three million pixels per frame.
+
+## Is it heavy?
+
+`tools/perf-check.js` drives Chromium and reports display frame rate, main
+thread script time, socket traffic and the snapshot size, solo and in co-op:
+
+```
+solo 1280x720          60 fps   script 10%   (nothing on the wire)
+solo phone 390x844@3x  60 fps   script  9%
+co-op host 1280x720    59 fps   script 13%   in 4.6 KB/s   out 19 snapshots/s
+co-op client 1280x720  59 fps   script 13%   in 11.3 KB/s  out 29 inputs/s
+```
+
+Script time is the share of the frame spent in JavaScript, so there is room
+left on a slower machine. Measured with software rendering in a headless
+browser: a real GPU phone does better, and the numbers above are the pessimistic
+case.
 
 ## Verification scripts
 
@@ -210,7 +230,12 @@ NODE_PATH=./node_modules node tools/stages.js    # every mission loads
 python3 tools/net-server.py 12021 &
 COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop.js         # 26 checks
 COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop-mobile.js  # 9 checks, two phones
+COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop-meet.js   # do both players see each other
+NODE_PATH=./node_modules node tools/perf-check.js                                    # frame rate and traffic
 ```
+
+`tools/perf-check.js` also accepts `COOP_URL=https://moonspiid.github.io/silent-vector-multi/`
+to measure through the public relay.
 
 `tools/shots.js` regenerates screenshots into `tools/shots/` (git-ignored).
 

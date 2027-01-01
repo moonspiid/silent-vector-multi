@@ -274,7 +274,12 @@ export class Game {
     this.level = level;
     this.mode = opts.mode || 'solo';
     this.localId = opts.localId ?? 1;
-    const roster = opts.players && opts.players.length ? opts.players : [{ id: 1, name: 'VECTOR' }];
+    const roster = (opts.players || []).slice();
+    // a client that joined while the host was deploying can miss its own row
+    if (opts.mode === 'client' && !roster.some((r) => r.id === this.localId)) {
+      roster.push({ id: this.localId, name: opts.name || 'AGENT' });
+    }
+    if (!roster.length) roster.push({ id: 1, name: 'VECTOR' });
     this.world = buildWorld(level);
     this.renderer.setLevel(this);
     const ox = (level.playerStart.x + 0.5) * TS;

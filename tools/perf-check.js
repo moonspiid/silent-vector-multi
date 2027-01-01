@@ -101,6 +101,7 @@ const row = (label, m) => console.log(
   row('solo phone 390x844@3x', await measure(phone, cdpP));
   await phone.close();
 
+  await solo.close();
   const b2 = await puppeteer.launch({ executablePath: '/usr/bin/chromium', headless: 'new', args: ['--no-sandbox', '--disable-gpu', '--mute-audio', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] });
   const host = await open(b1, [1280, 720]);
   const cli = await open(b2, [1280, 720]);
@@ -111,33 +112,29 @@ const row = (label, m) => console.log(
   await install(host);
   await install(cli);
 
+  const visible = { timeout: 10000, polling: 100 };
+  const ready = { timeout: 20000, polling: 100 };
   await host.bringToFront();
   await host.click('[data-action="host"]');
-  await sleep(300);
-  await host.click('#coopGo');
-  await host.waitForFunction(() => !!window.__COOP__.room || window.__COOP__.role === 'host',
-    { timeout: 15000, polling: 200 });
+  await host.waitForFunction(() => !document.getElementById('screenCoop').classList.contains('hidden'), visible);
   const ticket = await host.evaluate((online) => (online
-    ? window.__COOP__.room
+    ? document.getElementById('coopCode').value
     : document.getElementById('coopShareAutoVal').textContent), ONLINE);
-  await sleep(1500);
+  await host.click('#coopGo');
+  await host.waitForFunction(() => window.__COOP__.myId > 0, ready);
+
   await cli.bringToFront();
   await cli.click('[data-action="join"]');
-  await sleep(300);
+  await cli.waitForFunction(() => !document.getElementById('screenCoop').classList.contains('hidden'), visible);
   await cli.evaluate((v, online) => {
     document.getElementById(online ? 'coopCode' : 'coopAddr').value = v;
   }, ticket, ONLINE);
   await cli.click('#coopGo');
-  // polling by timer: a background page never fires requestAnimationFrame
+  await cli.waitForFunction(() => window.__COOP__.myId > 0, ready);
   const wait2 = { timeout: 25000, polling: 200 };
-  try {
-    await host.waitForFunction(() => window.__COOP__.roster.length === 2, wait2);
-    await cli.waitForFunction(() => window.__COOP__.roster.length === 2, wait2);
-  } catch (e) {
-    const h = await host.evaluate(() => [document.getElementById('coopStatus').textContent, window.__COOP__.roster.length]);
-    const c = await cli.evaluate(() => [document.getElementById('coopStatus').textContent, window.__COOP__.roster.length, document.getElementById('coopCode').value]);
-    throw new Error(`no session: host ${JSON.stringify(h)} client ${JSON.stringify(c)}`);
-  }
+  await host.waitForFunction(() => window.__COOP__.roster.length === 2, wait2);
+  await cli.waitForFunction(() => window.__COOP__.roster.length === 2, wait2);
+
   await host.bringToFront();
   await host.click('.missionCard');
   await sleep(300);

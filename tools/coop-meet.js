@@ -30,7 +30,8 @@ const ONLINE = URL.startsWith('https') || URL.includes('online=1');
 async function connect(host, cli) {
   await host.bringToFront();
   await host.click('[data-action="host"]');
-  await sleep(300);
+  await host.waitForFunction(() => !document.getElementById('screenCoop').classList.contains('hidden'),
+    { timeout: 10000, polling: 100 });
   await host.click('#coopGo');
   await host.waitForFunction(() => !!window.__COOP__.room || window.__COOP__.role === 'host',
     { timeout: 15000, polling: 200 });
@@ -41,7 +42,8 @@ async function connect(host, cli) {
 
   await cli.bringToFront();
   await cli.click('[data-action="join"]');
-  await sleep(300);
+  await cli.waitForFunction(() => !document.getElementById('screenCoop').classList.contains('hidden'),
+    { timeout: 10000, polling: 100 });
   await cli.evaluate((v, online) => {
     document.getElementById(online ? 'coopCode' : 'coopAddr').value = v;
   }, ticket, ONLINE);
@@ -99,7 +101,11 @@ async function connect(host, cli) {
   await cli.keyboard.up('KeyD');
   await sleep(500);
   const afterHost = (await roster(host)).find((p) => p.id === cliId);
-  const afterCli = (await roster(cli)).find((p) => p.id === cliId);
+  const cliNow = await roster(cli);
+  const afterCli = cliNow.find((p) => p.id === cliId) || { x: NaN };
+  if (!cliNow.find((p) => p.id === cliId)) {
+    console.log(`  client roster is ${JSON.stringify(cliNow)} for local id ${cliId}`);
+  }
   check('the host sees the client move', Math.abs(afterHost.x - before.x) > 20,
     `${before.x} -> ${afterHost.x}`);
   check('the client sees itself in the same spot as the host', Math.abs(afterCli.x - afterHost.x) <= 3,

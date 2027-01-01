@@ -207,6 +207,15 @@ export class Coop {
           this.roster.push({ id: msg.id, name: msg.name });
         }
         this.send({ t: 'lobby', players: this.roster });
+        // someone arriving mid-mission gets the running world, not a lobby
+        if (this.inMission && this.game.state === 'playing') {
+          this.send({
+            t: 'start',
+            level: this.game.levelIndex,
+            players: this.roster,
+            guards: this.game.guardRoster(),
+          });
+        }
         this.cb.onLobby && this.cb.onLobby(this.roster, 'host');
         break;
       case 'peer-left':
@@ -232,6 +241,7 @@ export class Coop {
           this.game.startClient(msg.level, {
             players: msg.players || [],
             localId: this.myId,
+            name: this.name,
             guards: msg.guards || [],
           });
           this.cb.onStart && this.cb.onStart(msg.level);
