@@ -12,7 +12,10 @@ window.__GAME__ = game;
 initTouch(game);
 
 const coop = new Coop(game, {
-  onLobby: (roster, role) => renderCoopBar(roster, role),
+  onLobby: (roster, role) => {
+    setCoopStatus('');
+    renderCoopBar(roster, role);
+  },
   onStart: (level) => {
     pendingIndex = level;
     show(null);

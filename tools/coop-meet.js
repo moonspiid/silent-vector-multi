@@ -31,10 +31,12 @@ async function connect(host, cli) {
   await host.bringToFront();
   await host.click('[data-action="host"]');
   await sleep(300);
-  const ticket = ONLINE
-    ? await host.evaluate(() => document.getElementById('coopCode').value)
-    : await host.evaluate(() => document.getElementById('coopShareAutoVal').textContent);
   await host.click('#coopGo');
+  await host.waitForFunction(() => !!window.__COOP__.room || window.__COOP__.role === 'host',
+    { timeout: 15000, polling: 200 });
+  const ticket = await host.evaluate((online) => (online
+    ? window.__COOP__.room
+    : document.getElementById('coopShareAutoVal').textContent), ONLINE);
   await sleep(1500);
 
   await cli.bringToFront();

@@ -114,9 +114,12 @@ const row = (label, m) => console.log(
   await host.bringToFront();
   await host.click('[data-action="host"]');
   await sleep(300);
-  const ticket = await host.evaluate((online) => document.getElementById(
-    online ? 'coopCode' : 'coopShareAutoVal').textContent, ONLINE);
   await host.click('#coopGo');
+  await host.waitForFunction(() => !!window.__COOP__.room || window.__COOP__.role === 'host',
+    { timeout: 15000, polling: 200 });
+  const ticket = await host.evaluate((online) => (online
+    ? window.__COOP__.room
+    : document.getElementById('coopShareAutoVal').textContent), ONLINE);
   await sleep(1500);
   await cli.bringToFront();
   await cli.click('[data-action="join"]');
@@ -125,8 +128,16 @@ const row = (label, m) => console.log(
     document.getElementById(online ? 'coopCode' : 'coopAddr').value = v;
   }, ticket, ONLINE);
   await cli.click('#coopGo');
-  await host.waitForFunction(() => window.__COOP__.roster.length === 2, { timeout: 20000 });
-  await cli.waitForFunction(() => window.__COOP__.roster.length === 2, { timeout: 20000 });
+  // polling by timer: a background page never fires requestAnimationFrame
+  const wait2 = { timeout: 25000, polling: 200 };
+  try {
+    await host.waitForFunction(() => window.__COOP__.roster.length === 2, wait2);
+    await cli.waitForFunction(() => window.__COOP__.roster.length === 2, wait2);
+  } catch (e) {
+    const h = await host.evaluate(() => [document.getElementById('coopStatus').textContent, window.__COOP__.roster.length]);
+    const c = await cli.evaluate(() => [document.getElementById('coopStatus').textContent, window.__COOP__.roster.length, document.getElementById('coopCode').value]);
+    throw new Error(`no session: host ${JSON.stringify(h)} client ${JSON.stringify(c)}`);
+  }
   await host.bringToFront();
   await host.click('.missionCard');
   await sleep(300);
