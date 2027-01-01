@@ -204,10 +204,10 @@ Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
 thread script time, socket traffic and the snapshot size, solo and in co-op:
 
 ```
-solo 1280x720          60 fps   script 10%   (nothing on the wire)
-solo phone 390x844@3x  60 fps   script  9%
-co-op host 1280x720    59 fps   script 13%   in 4.6 KB/s   out 19 snapshots/s
-co-op client 1280x720  59 fps   script 13%   in 11.3 KB/s  out 29 inputs/s
+solo 1280x720          60 fps   script 13%   (nothing on the wire)
+solo phone 390x844@3x  58 fps   script  9%
+co-op host 1280x720    57 fps   script 13%   in 4.4 KB/s   out 19 snapshots/s
+co-op client 1280x720  58 fps   script 13%   in 11.3 KB/s  out 28 inputs/s
 ```
 
 Script time is the share of the frame spent in JavaScript, so there is room
