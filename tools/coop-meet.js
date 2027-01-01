@@ -25,21 +25,27 @@ const roster = (p) => p.evaluate(() => window.__GAME__.players
   .map((q) => ({ id: q.id, name: q.name, x: Math.round(q.x), y: Math.round(q.y) })));
 const mine = (p) => p.evaluate(() => window.__GAME__.localId);
 
+const ONLINE = URL.startsWith('https') || URL.includes('online=1');
+
 async function connect(host, cli) {
   await host.bringToFront();
   await host.click('[data-action="host"]');
   await sleep(300);
+  const ticket = ONLINE
+    ? await host.evaluate(() => document.getElementById('coopCode').value)
+    : await host.evaluate(() => document.getElementById('coopShareAutoVal').textContent);
   await host.click('#coopGo');
-  await sleep(1200);
-  const addr = await host.evaluate(() => document.getElementById('coopShareAutoVal').textContent);
+  await sleep(1500);
 
   await cli.bringToFront();
   await cli.click('[data-action="join"]');
   await sleep(300);
-  await cli.evaluate((a) => { document.getElementById('coopAddr').value = a; }, addr);
+  await cli.evaluate((v, online) => {
+    document.getElementById(online ? 'coopCode' : 'coopAddr').value = v;
+  }, ticket, ONLINE);
   await cli.click('#coopGo');
-  await sleep(1500);
-  return addr;
+  await sleep(2000);
+  return ticket;
 }
 
 (async () => {
