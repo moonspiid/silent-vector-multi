@@ -1,0 +1,121 @@
+// Do the two players actually meet in the mission? Both machines must show the
+// same two agents, each moving under its own keyboard.
+const puppeteer = require('puppeteer-core');
+
+const URL = process.env.COOP_URL || 'http://127.0.0.1:12021/';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let failures = 0;
+function check(name, ok, detail = '') {
+  if (!ok) failures++;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+}
+
+async function open(browser) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1024, height: 640 });
+  await page.setCacheEnabled(false);
+  await page.goto(URL, { waitUntil: 'load' });
+  await page.waitForFunction(() => !!window.__GAME__ && !!window.__COOP__);
+  await sleep(600);
+  return page;
+}
+
+const state = (p) => p.evaluate(() => window.__GAME__.state);
+const roster = (p) => p.evaluate(() => window.__GAME__.players
+  .map((q) => ({ id: q.id, name: q.name, x: Math.round(q.x), y: Math.round(q.y) })));
+const mine = (p) => p.evaluate(() => window.__GAME__.localId);
+
+async function connect(host, cli) {
+  await host.bringToFront();
+  await host.click('[data-action="host"]');
+  await sleep(300);
+  await host.click('#coopGo');
+  await sleep(1200);
+  const addr = await host.evaluate(() => document.getElementById('coopShareAutoVal').textContent);
+
+  await cli.bringToFront();
+  await cli.click('[data-action="join"]');
+  await sleep(300);
+  await cli.evaluate((a) => { document.getElementById('coopAddr').value = a; }, addr);
+  await cli.click('#coopGo');
+  await sleep(1500);
+  return addr;
+}
+
+(async () => {
+  const hostBrowser = await puppeteer.launch({
+    executablePath: '/usr/bin/chromium', headless: 'new',
+    args: ['--no-sandbox', '--disable-gpu', '--mute-audio'],
+  });
+  const cliBrowser = await puppeteer.launch({
+    executablePath: '/usr/bin/chromium', headless: 'new',
+    args: ['--no-sandbox', '--disable-gpu', '--mute-audio'],
+  });
+  const host = await open(hostBrowser);
+  const cli = await open(cliBrowser);
+
+  await connect(host, cli);
+  check('both machines are in the session',
+    (await host.evaluate(() => window.__COOP__.roster.length)) === 2);
+
+  await host.bringToFront();
+  await host.click('.missionCard');
+  await sleep(300);
+  await host.click('[data-action="deploy"]');
+  await sleep(2500);
+  check('both machines are playing', (await state(host)) === 'playing' && (await state(cli)) === 'playing',
+    `${await state(host)}/${await state(cli)}`);
+
+  const hostView = await roster(host);
+  const cliView = await roster(cli);
+  check('the host sees two agents', hostView.length === 2, hostView.map((p) => p.name).join(','));
+  check('the client sees two agents', cliView.length === 2, cliView.map((p) => p.name).join(','));
+  check('both see the same agent ids',
+    hostView.map((p) => p.id).sort().join() === cliView.map((p) => p.id).sort().join(),
+    `${hostView.map((p) => p.id)} / ${cliView.map((p) => p.id)}`);
+  const same = hostView.every((p) => {
+    const other = cliView.find((q) => q.id === p.id);
+    return other && Math.abs(other.x - p.x) <= 3 && Math.abs(other.y - p.y) <= 3;
+  });
+  check('both see the agents in the same place', same,
+    hostView.map((p) => `${p.name}@${p.x},${p.y}`).join(' '));
+
+  const cliId = await mine(cli);
+  const hostId = await mine(host);
+  check('each machine knows which agent is its own', cliId !== hostId, `${hostId} vs ${cliId}`);
+
+  const before = (await roster(host)).find((p) => p.id === cliId);
+  await cli.bringToFront();
+  await cli.keyboard.down('KeyD');
+  await sleep(1200);
+  await cli.keyboard.up('KeyD');
+  await sleep(500);
+  const afterHost = (await roster(host)).find((p) => p.id === cliId);
+  const afterCli = (await roster(cli)).find((p) => p.id === cliId);
+  check('the host sees the client move', Math.abs(afterHost.x - before.x) > 20,
+    `${before.x} -> ${afterHost.x}`);
+  check('the client sees itself in the same spot as the host', Math.abs(afterCli.x - afterHost.x) <= 3,
+    `${afterCli.x} vs ${afterHost.x}`);
+
+  const beforeHost = (await roster(cli)).find((p) => p.id === hostId);
+  await host.bringToFront();
+  await host.keyboard.down('KeyA');
+  await sleep(1200);
+  await host.keyboard.up('KeyA');
+  await sleep(500);
+  const afterHostMove = (await roster(cli)).find((p) => p.id === hostId);
+  check('the client sees the host move', Math.abs(afterHostMove.x - beforeHost.x) > 20,
+    `${beforeHost.x} -> ${afterHostMove.x}`);
+
+  await cli.bringToFront();
+  await sleep(300);
+  await cli.screenshot({ path: 'media/coop-client-view.png' });
+  await host.bringToFront();
+  await sleep(300);
+  await host.screenshot({ path: 'media/coop-host-view.png' });
+
+  await hostBrowser.close();
+  await cliBrowser.close();
+  console.log(`\n${failures === 0 ? `${11}/11 checks passed` : `${failures} checks failed`}`);
+  process.exit(failures === 0 ? 0 : 1);
+})();

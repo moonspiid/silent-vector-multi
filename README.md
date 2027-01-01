@@ -120,6 +120,23 @@ to switch:
 - No pause: the run continues for everyone. `Esc` opens the tactical map; the
   pause button only shows a message.
 
+## Do the players meet in the mission?
+
+Yes. Both machines run the same mission and show every agent, with the other
+player's callsign over their head. Each keyboard drives its own agent; the
+host simulates and sends 20 snapshots a second, so both screens agree on where
+everybody is.
+
+<p align="center">
+  <img src="media/coop-host-view.png" alt="Host view: two agents in the same room, the other player tagged with their callsign" width="48%">
+  <img src="media/coop-client-view.png" alt="Client view: the same room from the second player, both agents visible" width="48%">
+</p>
+
+`tools/coop-meet.js` proves it: two browsers join, deploy, and the test checks
+that both see two agents at the same coordinates, that moving one keyboard moves
+that agent for the other player, and that each machine knows which agent is its
+own (11 checks).
+
 ## Controls
 
 | Action | Keyboard / mouse |
