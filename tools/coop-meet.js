@@ -28,27 +28,32 @@ const mine = (p) => p.evaluate(() => window.__GAME__.localId);
 const ONLINE = URL.startsWith('https') || URL.includes('online=1');
 
 async function connect(host, cli) {
+  const visible = { timeout: 10000, polling: 100 };
+  const ready = { timeout: 20000, polling: 100 };
   await host.bringToFront();
   await host.click('[data-action="host"]');
-  await host.waitForFunction(() => !document.getElementById('screenCoop').classList.contains('hidden'),
-    { timeout: 10000, polling: 100 });
-  await host.click('#coopGo');
-  await host.waitForFunction(() => !!window.__COOP__.room || window.__COOP__.role === 'host',
-    { timeout: 15000, polling: 200 });
+  await host.waitForFunction(() => !document.getElementById('screenCoop').classList.contains('hidden'), visible);
+  if (ONLINE) {
+    await host.waitForFunction(() => document.getElementById('coopCode').value.length >= 4, visible);
+  }
   const ticket = await host.evaluate((online) => (online
-    ? window.__COOP__.room
+    ? document.getElementById('coopCode').value
     : document.getElementById('coopShareAutoVal').textContent), ONLINE);
-  await sleep(1500);
+  await host.click('#coopGo');
+  await host.waitForFunction(() => window.__COOP__.myId > 0, ready);
 
   await cli.bringToFront();
   await cli.click('[data-action="join"]');
-  await cli.waitForFunction(() => !document.getElementById('screenCoop').classList.contains('hidden'),
-    { timeout: 10000, polling: 100 });
+  await cli.waitForFunction(() => !document.getElementById('screenCoop').classList.contains('hidden'), visible);
   await cli.evaluate((v, online) => {
     document.getElementById(online ? 'coopCode' : 'coopAddr').value = v;
   }, ticket, ONLINE);
   await cli.click('#coopGo');
-  await sleep(2000);
+  await cli.waitForFunction(() => window.__COOP__.myId > 0, ready);
+
+  for (const page of [host, cli]) {
+    await page.waitForFunction(() => window.__COOP__.roster.length === 2, { timeout: 25000, polling: 200 });
+  }
   return ticket;
 }
 
