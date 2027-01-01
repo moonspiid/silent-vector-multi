@@ -292,8 +292,8 @@ canvas#game,#touchUI{touch-action:none;}
   #screenCoop .coopStatus{font-size:9px;min-height:12px;margin-top:4px;}
   #screenCoop .btnrow{margin-top:8px;}
   #screenCoop .btn{padding:8px 16px;font-size:10.5px;}
-  #screenHelp .helpGrid{font-size:9.5px;gap:2px 16px;margin-top:2px;}
-  #screenHelp .missionInfo{font-size:9.5px;line-height:1.45;}
+  #screenHelp .helpGrid{font-size:9.5px;gap:1px 16px;margin-top:1px;}
+  #screenHelp .missionInfo{font-size:9.5px;line-height:1.4;}
   #screenBrief h1{font-size:28px !important;}
   #screenBrief .missionInfo{font-size:10px;line-height:1.5;}
   #screenBrief .btnrow{margin-top:10px;}

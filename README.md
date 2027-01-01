@@ -31,7 +31,9 @@ machine (see **Same Wi-Fi** below).
 
 This is a copy of the solo game
 [moonspiid/silent-vector](https://github.com/moonspiid/silent-vector) that now
-evolves on its own. The solo game is untouched.
+evolves on its own. **This repository is the game**: it holds both ways to
+play, so fixes and features land here once. The solo repository stays frozen
+as the 1.0 archive and is not touched.
 
 ## Play together
 
@@ -217,10 +219,10 @@ Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
 thread script time, socket traffic and the snapshot size, solo and in co-op:
 
 ```
-solo 1280x720          60 fps   script 13%   (nothing on the wire)
-solo phone 390x844@3x  58 fps   script  9%
-co-op host 1280x720    57 fps   script 13%   in 4.4 KB/s   out 19 snapshots/s
-co-op client 1280x720  58 fps   script 13%   in 11.3 KB/s  out 28 inputs/s
+solo 1280x720          60 fps   script  9%   (nothing on the wire)
+solo phone 390x844@3x  60 fps   script  7%
+co-op host 1280x720    60 fps   script 11%   in 4.7 KB/s   out 30 snapshots/s
+co-op client 1280x720  60 fps   script 11%   in 12.0 KB/s  out 19 inputs/s
 ```
 
 Script time is the share of the frame spent in JavaScript, so there is room
@@ -241,7 +243,7 @@ NODE_PATH=./node_modules node tools/stages.js    # every mission loads
 
 # co-op: start the server first
 python3 tools/net-server.py 12021 &
-COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop.js         # 26 checks
+COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop.js         # 28 checks
 COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop-mobile.js  # 9 checks, two phones
 COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop-meet.js   # do both players see each other
 COOP_URL=http://127.0.0.1:12021/ NODE_PATH=./node_modules node tools/coop-fall.js   # a fallen ally stays on the map
